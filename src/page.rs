@@ -1,8 +1,9 @@
 //! Plantilla HTML. Todo texto de `content` pasa por `esc`.
 
-use crate::content::{EMAIL, HISTORY, NAME, POSTS, QUOTES, SOCIAL, TAGLINE};
+use crate::content::{NAME, QUOTES, SOCIAL};
 
 const YEAR: &str = "2026";
+const DESCRIPTION: &str = "Página personal de Jhan Castrellón.";
 
 /// Escapa los caracteres con significado en HTML.
 pub fn esc(s: &str) -> String {
@@ -33,11 +34,12 @@ fn head(title: &str) -> String {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="/styles.css?v=3">
+<script src="/theme.js?v=1"></script>
 </head>"#,
         title = esc(title),
-        desc = esc(TAGLINE),
+        desc = esc(DESCRIPTION),
     )
 }
 
@@ -49,35 +51,6 @@ fn quotes() -> String {
                 r#"<figure class="quote"><blockquote>{}</blockquote><figcaption>{}</figcaption></figure>"#,
                 esc(q.text),
                 esc(q.author)
-            )
-        })
-        .collect()
-}
-
-fn history() -> String {
-    HISTORY
-        .iter()
-        .map(|m| {
-            format!(
-                "<li><span class=\"when\">{}</span><h3>{}</h3><p>{}</p></li>",
-                esc(m.year),
-                esc(m.title),
-                esc(m.text)
-            )
-        })
-        .collect()
-}
-
-fn posts() -> String {
-    POSTS
-        .iter()
-        .map(|p| {
-            format!(
-                "<li><article><time datetime=\"{}\">{}</time><h3>{}</h3><p>{}</p></article></li>",
-                esc(p.date_iso),
-                esc(p.date_label),
-                esc(p.title),
-                esc(p.summary)
             )
         })
         .collect()
@@ -95,44 +68,37 @@ fn footer() -> String {
         })
         .collect();
     format!(
-        r#"<footer class="foot"><ul class="social" aria-label="Redes sociales">{links}</ul><p>© {YEAR} {name}. Todos los derechos reservados.</p></footer>"#,
+        r#"<footer class="foot">
+  <ul class="social" aria-label="Redes sociales">{links}</ul>
+  <div class="foot-row">
+    <p>© {YEAR} {name}. Todos los derechos reservados.</p>
+    <button id="theme" class="theme" type="button" aria-label="Cambiar a modo oscuro" hidden>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+  </div>
+</footer>"#,
         name = esc(NAME)
     )
 }
 
 pub fn render() -> String {
     format!(
-        r##"{head}
+        r#"{head}
 <body>
-<a class="skip" href="#contenido">Saltar al contenido</a>
 <div class="shell">
-<header class="profile">
-  <span class="avatar" aria-hidden="true">JC</span>
-  <h1 class="name">{name}</h1>
-  <p class="tagline">{tagline}</p>
-</header>
-<main id="contenido">
+<header><h1 class="name"><a href="/">{name}</a></h1></header>
+<main>
   <section class="quotes" aria-label="Citas célebres"><div class="stage">{quotes}</div></section>
-  <nav class="links" aria-label="Enlaces">
-    <a class="link" href="#notas">Leer las notas</a>
-    <a class="link" href="#historia">Conocer mi historia</a>
-    <a class="link" href="mailto:{email}">Escribirme</a>
-  </nav>
-  <section id="notas" class="block" aria-labelledby="t-notas"><h2 id="t-notas">Notas recientes</h2><ol class="posts">{posts}</ol></section>
-  <section id="historia" class="block" aria-labelledby="t-historia"><h2 id="t-historia">Historia</h2><ol class="history">{history}</ol></section>
-  <section id="contacto" class="block" aria-labelledby="t-contacto"><h2 id="t-contacto">Contacto</h2><p class="lead">¿Quieres conversar? Escríbeme.</p><a class="mail" href="mailto:{email}">{email}</a></section>
+  <p class="contact">Si quieres escribirme, <a href="/correo">envíame un correo electrónico</a>. Se abrirá tu aplicación de correo con mi dirección lista.</p>
 </main>
 {footer}
 </div>
 </body>
-</html>"##,
+</html>"#,
         head = head(NAME),
         name = esc(NAME),
-        tagline = esc(TAGLINE),
         quotes = quotes(),
-        posts = posts(),
-        history = history(),
-        email = esc(EMAIL),
         footer = footer(),
     )
 }
