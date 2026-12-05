@@ -79,19 +79,44 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .next:hover { text-decoration-color: currentColor; }
 .next:hover::after { translate: .2rem 0; }
 
-/* Contacto: una invitación en prosa, no un bloque de formulario */
-.contact { max-width: 30rem; }
-.contact h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.5rem; letter-spacing: -.01em; margin-bottom: .5rem; }
-.contact p { color: var(--muted); }
-.contact a { color: var(--ink); text-decoration-color: var(--accent); }
-.contact a:hover { color: var(--accent); }
+/* Nombre como firma: grande, serif, con un trazo de acento */
+.top .name { font-family: var(--serif); font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 400; letter-spacing: -.02em; }
+.top .name::after { content: ""; display: inline-block; width: .4em; height: .4em; margin-left: .2em; border-radius: 50%; background: var(--accent); }
+
+/* Halo de acento tras las frases: llamativo pero silencioso */
+.quotes { position: relative; isolation: isolate; }
+.quotes::before {
+  content: ""; position: absolute; z-index: -1; inset: -20% -15% auto auto; width: 70%; aspect-ratio: 1;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 14%, transparent), transparent);
+  filter: blur(20px); pointer-events: none;
+}
+
+/* Contacto: un enlace discreto con sobre */
+.contact { display: flex; }
+.mail {
+  display: inline-flex; align-items: center; gap: .625rem; padding: .625rem 1.125rem;
+  border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: .9375rem; color: var(--ink);
+  transition: border-color .2s, color .2s, background-color .2s;
+}
+.mail svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.mail:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in oklab, var(--accent) 6%, transparent); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Pie: una sola línea discreta */
 .foot { padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .foot p { margin-right: auto; }
-.social { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
-.social a { text-decoration: none; }
-.social a:hover { color: var(--ink); }
+.social { display: flex; gap: .25rem; }
+.social a { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; text-decoration: none; transition: color .2s, background-color .2s; }
+.social svg { width: 1.125rem; height: 1.125rem; fill: currentColor; }
+.social a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+
+/* Entrada suave al hacer scroll (mejora progresiva, sin fallback: es decorativo) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
+    .contact, .foot { animation: rise auto linear backwards; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  }
+}
 
 /* Botón de tema: pastilla con sol y luna, el activo se desliza */
 .theme {
@@ -121,7 +146,8 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 @media (pointer: coarse) {
   .theme { width: 4.5rem; height: 2.75rem; }
   .theme svg { padding: .7rem; }
-  .social a, .next { display: inline-block; padding-block: .75rem; }
+  .next { display: inline-block; padding-block: .75rem; }
+  .social a { width: 2.75rem; height: 2.75rem; }
 }
 @media (max-width: 30rem) {
   .quote blockquote p::before { margin-left: 0; }

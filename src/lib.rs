@@ -110,12 +110,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn home_hides_email_and_explains_how_to_write() {
+    fn home_hides_email_and_offers_mail_link() {
         let body = route("GET", "/").body;
         assert!(body.contains("Jhan Castrellón"));
         assert!(!body.contains(content::EMAIL));
         assert!(body.contains("href=\"/correo\""));
-        assert!(body.contains("Escríbeme"));
+        assert!(body.contains("Enviar un correo"));
     }
 
     #[test]

@@ -36,7 +36,7 @@ fn head(title: &str) -> String {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=5">
+<link rel="stylesheet" href="/styles.css?v=6">
 <script src="/site.js?v=1"></script>
 </head>"#,
         title = esc(title),
@@ -63,9 +63,10 @@ fn footer() -> String {
         .iter()
         .map(|s| {
             format!(
-                "<li><a href=\"{}\" rel=\"me noopener noreferrer\" target=\"_blank\">{}</a></li>",
-                esc(s.url),
-                esc(s.name)
+                "<li><a href=\"{url}\" rel=\"me noopener noreferrer\" target=\"_blank\" aria-label=\"{name}\" title=\"{name}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{icon}</svg></a></li>",
+                url = esc(s.url),
+                name = esc(s.name),
+                icon = s.icon
             )
         })
         .collect();
@@ -97,8 +98,8 @@ pub fn render() -> String {
     </div>
   </section>
   <section class="contact" aria-labelledby="contacto">
-    <h2 id="contacto">Escríbeme</h2>
-    <p>Si alguna de estas frases te dijo algo, o tienes una idea que compartir, me encantará leerte. <a href="/correo">Envíame un correo</a>.</p>
+    <h2 id="contacto" class="visually-hidden">Contacto</h2>
+    <a class="mail" href="/correo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Enviar un correo</a>
   </section>
 </main>
 {footer}
@@ -148,5 +149,28 @@ mod tests {
             assert!(body.contains(&format!("<cite>{}</cite>", esc(q.source))));
         }
         assert!(body.contains(&format!("/ {:02}", QUOTES.len())));
+    }
+
+    #[test]
+    fn socials_follow_x_instagram_facebook_threads() {
+        let body = render();
+        let pos: Vec<usize> = [
+            "aria-label=\"X\"",
+            "aria-label=\"Instagram\"",
+            "aria-label=\"Facebook\"",
+            "aria-label=\"Threads\"",
+        ]
+        .iter()
+        .map(|n| body.find(n).expect(n))
+        .collect();
+        assert!(pos.windows(2).all(|w| w[0] < w[1]));
+        assert!(body.contains("threads.com/@jhancastrellon"));
+    }
+
+    #[test]
+    fn contact_is_a_mail_link_with_envelope() {
+        let body = render();
+        assert!(body.contains("class=\"mail\" href=\"/correo\""));
+        assert!(body.contains("Enviar un correo"));
     }
 }
