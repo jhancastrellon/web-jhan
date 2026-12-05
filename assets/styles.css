@@ -8,8 +8,8 @@
   --faint: light-dark(#c9ccd6, #2e3340);
   --line: light-dark(#dfe2e8, #1a1d26);
   --accent: light-dark(#2742c4, #9fb4ff);
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -78,7 +78,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .next:hover::after { translate: .2rem 0; }
 
 /* Nombre como firma: grande, serif, con un trazo de acento */
-.top .name { font-family: var(--sans); font-size: .8125rem; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; }
+.top .name { font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; }
 
 /* Cielo: estrellas fijas en CSS y un horizonte luminoso al pie */
 .sky {
