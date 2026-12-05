@@ -16,7 +16,7 @@ pub struct Reply {
 }
 
 const CSS: &str = include_str!("../assets/styles.css");
-const THEME_JS: &str = include_str!("../assets/theme.js");
+const SITE_JS: &str = include_str!("../assets/site.js");
 const FAVICON: &str = include_str!("../assets/favicon.svg");
 const ROBOTS: &str = "User-agent: *\nDisallow: /correo\n";
 
@@ -61,11 +61,11 @@ pub fn route(method: &str, path: &str) -> Reply {
             ..reply(302, TEXT, NO_STORE, String::new())
         },
         "/styles.css" => reply(200, "text/css; charset=utf-8", LONG_CACHE, CSS.into()),
-        "/theme.js" => reply(
+        "/site.js" => reply(
             200,
             "text/javascript; charset=utf-8",
             LONG_CACHE,
-            THEME_JS.into(),
+            SITE_JS.into(),
         ),
         "/favicon.svg" => reply(200, "image/svg+xml", LONG_CACHE, FAVICON.into()),
         "/robots.txt" => reply(200, TEXT, LONG_CACHE, ROBOTS.into()),
@@ -115,7 +115,7 @@ mod tests {
         assert!(body.contains("Jhan Castrellón"));
         assert!(!body.contains(content::EMAIL));
         assert!(body.contains("href=\"/correo\""));
-        assert!(body.contains("correo electrónico"));
+        assert!(body.contains("Escríbeme"));
     }
 
     #[test]
@@ -144,7 +144,7 @@ mod tests {
     fn footer_has_theme_button_networks_and_rights() {
         let body = route("GET", "/").body;
         assert!(body.contains("id=\"theme\""));
-        assert!(body.contains("src=\"/theme.js"));
+        assert!(body.contains("src=\"/site.js"));
         assert!(body.contains("instagram.com/jhancastrellon"));
         assert!(!body.contains("github.com"));
         assert!(body.contains("Todos los derechos reservados"));
@@ -157,7 +157,7 @@ mod tests {
             "text/css; charset=utf-8"
         );
         assert_eq!(
-            route("GET", "/theme.js").content_type,
+            route("GET", "/site.js").content_type,
             "text/javascript; charset=utf-8"
         );
         assert_eq!(route("GET", "/favicon.svg").content_type, "image/svg+xml");
