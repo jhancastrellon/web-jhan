@@ -18,7 +18,7 @@ pub const NAME: &str = "Jhan Castrellón";
 /// Solo se usa en la redirección de `/correo`; nunca se imprime en el HTML.
 pub const EMAIL: &str = "contacto@jhancastrellon.com";
 
-pub const QUOTES: [Quote; 18] = [
+pub const QUOTES: [Quote; 30] = [
     Quote {
         text: "Caminante, no hay camino, se hace camino al andar.",
         author: "Antonio Machado",
@@ -108,6 +108,66 @@ pub const QUOTES: [Quote; 18] = [
         text: "Conócete a ti mismo.",
         author: "Templo de Apolo en Delfos",
         source: "Inscripción del pronaos, citada por Platón",
+    },
+    Quote {
+        text: "Es un pequeño paso para un hombre, pero un gran salto para la humanidad.",
+        author: "Neil Armstrong",
+        source: "Apolo 11, 1969",
+    },
+    Quote {
+        text: "Houston, aquí Base Tranquilidad. El Eagle ha aterrizado.",
+        author: "Neil Armstrong",
+        source: "Apolo 11, 1969",
+    },
+    Quote {
+        text: "¡Vámonos!",
+        author: "Yuri Gagarin",
+        source: "Vostok 1, 1961",
+    },
+    Quote {
+        text: "La Tierra es la cuna de la humanidad, pero no se puede vivir en la cuna para siempre.",
+        author: "Konstantín Tsiolkovski",
+        source: "Carta, 1911",
+    },
+    Quote {
+        text: "Elegimos ir a la Luna no porque sea fácil, sino porque es difícil.",
+        author: "John F. Kennedy",
+        source: "Discurso en la Universidad Rice, 1962",
+    },
+    Quote {
+        text: "Estamos hechos de materia estelar.",
+        author: "Carl Sagan",
+        source: "Cosmos, 1980",
+    },
+    Quote {
+        text: "Somos una forma en que el cosmos se conoce a sí mismo.",
+        author: "Carl Sagan",
+        source: "Cosmos, 1980",
+    },
+    Quote {
+        text: "Mira otra vez ese punto. Eso es aquí. Eso es nuestro hogar.",
+        author: "Carl Sagan",
+        source: "Un punto azul pálido, 1994",
+    },
+    Quote {
+        text: "Mira hacia las estrellas y no hacia tus pies.",
+        author: "Stephen Hawking",
+        source: "Juegos Paralímpicos de Londres, 2012",
+    },
+    Quote {
+        text: "Dos cosas llenan el ánimo de admiración: el cielo estrellado sobre mí y la ley moral en mí.",
+        author: "Immanuel Kant",
+        source: "Crítica de la razón práctica, 1788",
+    },
+    Quote {
+        text: "El silencio eterno de estos espacios infinitos me espanta.",
+        author: "Blaise Pascal",
+        source: "Pensamientos, 1670",
+    },
+    Quote {
+        text: "Hoy es siempre todavía.",
+        author: "Antonio Machado",
+        source: "Nuevas canciones, 1924",
     },
 ];
 

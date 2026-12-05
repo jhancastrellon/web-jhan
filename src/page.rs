@@ -35,8 +35,8 @@ fn head(title: &str) -> String {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">
+<link rel="stylesheet" href="/styles.css?v=7">
 <script src="/site.js?v=1"></script>
 </head>"#,
         title = esc(title),
@@ -87,6 +87,7 @@ pub fn render() -> String {
     format!(
         r#"{head}
 <body>
+<div class="sky" aria-hidden="true"></div>
 <div class="shell">
 <header class="top"><a class="name" href="/">{name}</a></header>
 <main>

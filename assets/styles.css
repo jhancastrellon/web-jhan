@@ -2,12 +2,12 @@
    sans para la interfaz, un único acento tenue. Escala de espaciado de 4px. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fafaf9, #0c0a09);
-  --ink: light-dark(#1c1917, #f5f5f4);
-  --muted: light-dark(#78716c, #a8a29e);
-  --faint: light-dark(#d6d3d1, #44403c);
-  --line: light-dark(#e7e5e4, #292524);
-  --accent: light-dark(#9a3412, #fdba74);
+  --bg: light-dark(#f4f5f8, #000);
+  --ink: light-dark(#0b0d12, #f2f4f8);
+  --muted: light-dark(#5b6172, #8b92a5);
+  --faint: light-dark(#c9ccd6, #2e3340);
+  --line: light-dark(#dfe2e8, #1a1d26);
+  --accent: light-dark(#2742c4, #9fb4ff);
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -20,6 +20,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
+  position: relative;
   color: var(--ink);
   font: 400 1rem/1.7 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -60,14 +61,14 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
   text-wrap: balance;
   font-optical-sizing: auto;
 }
-.quote blockquote p::before { content: "«"; margin-left: -.55em; padding-right: .05em; color: var(--accent); }
-.quote blockquote p::after { content: "»"; color: var(--accent); }
+.quote blockquote { position: relative; }
+.quote blockquote::before { content: "C"; display: block; height: .5em; margin-bottom: .1em; font-family: var(--serif); font-size: clamp(5rem, 14vw, 8rem); line-height: .9; color: var(--accent); }
+.quote blockquote p::after { content: "D"; color: var(--accent); }
 .quote figcaption { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-size: .9375rem; }
-.quote figcaption::before { content: ""; width: 1.5rem; height: 1px; background: var(--faint); align-self: center; }
-.author { font-weight: 500; }
+.author { font-weight: 500; font-size: .75rem; letter-spacing: .24em; text-transform: uppercase; }
 .quote cite { font-style: italic; font-family: var(--serif); font-size: 1.0625rem; color: var(--muted); }
 
-.quote-nav { margin-top: 2.5rem; display: flex; align-items: center; gap: 1.25rem; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.quote-nav { margin-top: 2.5rem; text-transform: uppercase; letter-spacing: .2em; font-size: .6875rem !important; display: flex; align-items: center; gap: 1.25rem; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .quote-nav[hidden] { display: none; }
 .count b { color: var(--ink); font-weight: 500; }
 .next {
@@ -80,8 +81,29 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .next:hover::after { translate: .2rem 0; }
 
 /* Nombre como firma: grande, serif, con un trazo de acento */
-.top .name { font-family: var(--serif); font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 400; letter-spacing: -.02em; }
-.top .name::after { content: ""; display: inline-block; width: .4em; height: .4em; margin-left: .2em; border-radius: 50%; background: var(--accent); }
+.top .name { font-family: var(--sans); font-size: .8125rem; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; }
+
+/* Cielo: estrellas fijas en CSS y un horizonte luminoso al pie */
+.sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 50% 115%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 60%),
+    radial-gradient(1px 1px at 12% 18%, var(--ink), transparent),
+    radial-gradient(1px 1px at 27% 72%, var(--ink), transparent),
+    radial-gradient(1.5px 1.5px at 41% 33%, var(--ink), transparent),
+    radial-gradient(1px 1px at 58% 12%, var(--ink), transparent),
+    radial-gradient(1px 1px at 66% 58%, var(--ink), transparent),
+    radial-gradient(1.5px 1.5px at 79% 26%, var(--ink), transparent),
+    radial-gradient(1px 1px at 88% 81%, var(--ink), transparent),
+    radial-gradient(1px 1px at 7% 63%, var(--ink), transparent),
+    radial-gradient(1px 1px at 34% 91%, var(--ink), transparent),
+    radial-gradient(1px 1px at 93% 47%, var(--ink), transparent);
+  opacity: .8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky { animation: drift 120s linear infinite alternate; }
+  @keyframes drift { to { translate: 0 -3%; } }
+}
 
 /* Halo de acento tras las frases: llamativo pero silencioso */
 .quotes { position: relative; isolation: isolate; }
@@ -150,9 +172,9 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
   .social a { width: 2.75rem; height: 2.75rem; }
 }
 @media (max-width: 30rem) {
-  .quote blockquote p::before { margin-left: 0; }
   .foot p { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+:root[data-theme="light"] .sky { opacity: .35; }
