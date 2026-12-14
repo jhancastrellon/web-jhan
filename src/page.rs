@@ -32,13 +32,17 @@ fn head(title: &str) -> String {
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=15">
+<link rel="stylesheet" href="/styles.css?v=17">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
@@ -50,9 +54,10 @@ fn socials() -> String {
         .iter()
         .map(|s| {
             format!(
-                "<li><a class=\"social-link\" href=\"{url}\" rel=\"me noopener noreferrer\" target=\"_blank\" aria-label=\"{name} (se abre en una pestaña nueva)\" title=\"{name}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{icon}</svg></a></li>",
+                "<li><a class=\"social-link\" data-red=\"{slug}\" href=\"{url}\" rel=\"me noopener noreferrer\" target=\"_blank\" aria-label=\"{name} (se abre en una pestaña nueva)\" title=\"{name}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{icon}</svg></a></li>",
                 url = esc(s.url),
                 name = esc(s.name),
+                slug = esc(s.slug),
                 icon = s.icon
             )
         })
@@ -96,7 +101,7 @@ pub fn render() -> String {
 pub fn not_found() -> String {
     format!(
         r#"{head}
-<body><div class="sky" aria-hidden="true"></div><div class="shell"><main class="missing"><h1>Esta página no existe</h1><p><a href="/">Volver al inicio</a></p></main>{footer}</div></body></html>"#,
+<body><div class="sky" aria-hidden="true"></div><div class="shell"><main class="missing"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="mail" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
         head = head("Página no encontrada"),
         footer = footer()
     )
