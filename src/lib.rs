@@ -130,11 +130,12 @@ mod tests {
     }
 
     #[test]
-    fn only_quotes_remain_as_content() {
+    fn home_has_name_and_one_icon_per_network() {
         let body = route("GET", "/").body;
+        assert!(body.contains("class=\"name\""));
         assert_eq!(
-            body.matches("class=\"quote\"").count(),
-            content::QUOTES.len()
+            body.matches("class=\"social-link\"").count(),
+            content::SOCIAL.len()
         );
         assert!(!body.contains("id=\"historia\""));
         assert!(!body.contains("id=\"notas\""));

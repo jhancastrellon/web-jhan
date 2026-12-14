@@ -1,177 +1,168 @@
-/* Editorial y sobrio: neutros cálidos (escala stone), serif para las frases,
-   sans para la interfaz, un único acento tenue. Escala de espaciado de 4px. */
+/* Estilo original: cielo estrellado, Google Sans, un solo acento.
+   Tokens de la paleta Tailwind (slate + indigo) y escala de espaciado de 4px.
+   Guías aplicadas: Modern Web Guidance (typography, color, motion, dark-mode-toggle, natural-interactions). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4f5f8, #000);
-  --ink: light-dark(#0b0d12, #f2f4f8);
-  --muted: light-dark(#5b6172, #8b92a5);
-  --faint: light-dark(#c9ccd6, #2e3340);
-  --line: light-dark(#dfe2e8, #1a1d26);
-  --accent: light-dark(#2742c4, #9fb4ff);
+  --bg: light-dark(#f8fafc, #000);                 /* slate-50 / negro original */
+  --ink: light-dark(#0f172a, #f1f5f9);             /* slate-900 / slate-100 */
+  --muted: light-dark(#475569, #94a3b8);           /* slate-600 / slate-400 */
+  --line: light-dark(#e2e8f0, #1e293b);            /* slate-200 / slate-800 */
+  --edge: light-dark(#64748b, #64748b);            /* slate-500: bordes de controles ≥3:1 */
+  --accent: light-dark(#4f46e5, #a5b4fc);          /* indigo-600 / indigo-300 */
+  --star: light-dark(#64748b, #fff);
   --sans: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: var(--sans);
   --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* El <meta name="color-scheme"> solo es una pista: se refleja aquí para que el cascade lo siga.
+     Sin JS queda "light dark" y se respeta el sistema. */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--bg);
-  position: relative;
   color: var(--ink);
-  font: 400 1rem/1.7 var(--sans);
+  font: 400 1rem/1.6 var(--sans);
+  font-size-adjust: from-font;
   -webkit-font-smoothing: antialiased;
   transition: background-color .3s var(--ease), color .3s var(--ease);
 }
-::selection { background: color-mix(in oklab, var(--accent) 22%, transparent); }
-a { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: .25em; text-decoration-thickness: 1px; transition: text-decoration-color .2s, color .2s; }
-a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-h1, h2, p, ul, figure, blockquote { margin: 0; }
+::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .25em; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
+a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+:where(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; }
 
 .shell {
-  max-width: 44rem;
+  max-width: 40rem;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: clamp(2rem, 6vh, 3.5rem) max(1.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  padding: clamp(1.25rem, 3vh, 2rem) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
 }
-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(4rem, 12vh, 8rem); gap: clamp(4rem, 12vh, 7rem); }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(3rem, 9vh, 6rem); gap: clamp(2.5rem, 7vh, 3.5rem); }
 
-.name { font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; text-decoration: none; }
+/* Cabecera: solo el selector de tema, a la derecha */
+.top { display: flex; justify-content: flex-end; }
 
-/* Frases: todas en la misma celda; con JS solo se ve la activa */
-.stage { display: grid; }
-.quote { grid-area: 1 / 1; }
-.quote:not(:first-child) { display: none; }
-.js .quote { display: block; opacity: 0; visibility: hidden; translate: 0 .5rem; transition: opacity .7s var(--ease), translate .7s var(--ease), visibility 0s .7s; }
-.js .quote.is-active { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
-
-.quote blockquote p {
-  font-family: var(--serif);
-  font-size: clamp(2rem, 6vw, 3.25rem);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -.02em;
-  text-wrap: balance;
-  font-optical-sizing: auto;
+/* Presentación: el nombre es pequeño y callado; el protagonista es el cielo */
+.hero { display: flex; flex-direction: column; align-items: flex-start; }
+.name { display: inline-flex; align-items: center; gap: .75rem; font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.015em; }
+.mark {
+  inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent), 0 0 16px color-mix(in oklab, var(--accent) 60%, transparent);
 }
-.quote figcaption { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-size: .9375rem; }
-.author { font-weight: 500; font-size: .75rem; letter-spacing: .24em; text-transform: uppercase; }
-.quote cite { font-style: italic; font-family: var(--serif); font-size: 1.0625rem; color: var(--muted); }
+.lead { margin-top: .75rem; max-inline-size: 38ch; color: var(--muted); font-size: 1rem; text-wrap: pretty; }
+.actions { margin-top: 1.5rem; }
 
-.quote-nav { margin-top: 2.5rem; text-transform: uppercase; letter-spacing: .2em; font-size: .6875rem !important; display: flex; align-items: center; gap: 1.25rem; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.quote-nav[hidden] { display: none; }
-.count b { color: var(--ink); font-weight: 500; }
-.next {
-  font: inherit; color: var(--ink); background: none; border: 0; padding: .5rem 0; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: .25em;
-  transition: text-decoration-color .2s;
+.mail {
+  display: inline-flex; align-items: center; gap: .625rem; min-block-size: 2.75rem; padding: .625rem 1.25rem;
+  border-radius: 999px; background: var(--ink); color: var(--bg); text-decoration: none; font-size: .9375rem; font-weight: 500;
+  transition: background-color .2s var(--ease), color .2s var(--ease), scale .15s var(--ease);
 }
-.next::after { content: " →"; display: inline-block; margin-left: .25em; transition: translate .25s var(--ease); }
-.next:hover { text-decoration-color: currentColor; }
-.next:hover::after { translate: .2rem 0; }
+.mail svg { inline-size: 1.125rem; block-size: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.mail:hover { background: var(--accent); color: light-dark(#fff, #000); }
+.mail:active { scale: .97; }
+.mail:focus-visible { border-radius: 999px; outline-offset: 4px; }
 
-/* Nombre como firma: grande, serif, con un trazo de acento */
-.top .name { font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; }
+/* Redes: solo iconos, con nombre accesible (aria-label) y objetivo táctil de 48px */
+.socials { display: flex; flex-wrap: wrap; gap: .75rem; }
+.social-link {
+  display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%;
+  border: 1px solid var(--edge); color: var(--ink); text-decoration: none;
+  transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease), scale .15s var(--ease);
+}
+.social-link svg { inline-size: 1.25rem; block-size: 1.25rem; fill: currentColor; }
+.social-link:hover { color: var(--accent); border-color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, transparent); }
+.social-link:active { scale: .94; }
+.social-link:focus-visible { border-radius: 50%; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Pie */
+.foot { padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
 
 /* Cielo: estrellas fijas en CSS y un horizonte luminoso al pie */
 .sky {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .85;
   background:
-    radial-gradient(120% 60% at 50% 115%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 60%),
-    radial-gradient(1px 1px at 12% 18%, var(--ink), transparent),
-    radial-gradient(1px 1px at 27% 72%, var(--ink), transparent),
-    radial-gradient(1.5px 1.5px at 41% 33%, var(--ink), transparent),
-    radial-gradient(1px 1px at 58% 12%, var(--ink), transparent),
-    radial-gradient(1px 1px at 66% 58%, var(--ink), transparent),
-    radial-gradient(1.5px 1.5px at 79% 26%, var(--ink), transparent),
-    radial-gradient(1px 1px at 88% 81%, var(--ink), transparent),
-    radial-gradient(1px 1px at 7% 63%, var(--ink), transparent),
-    radial-gradient(1px 1px at 34% 91%, var(--ink), transparent),
-    radial-gradient(1px 1px at 93% 47%, var(--ink), transparent);
-  opacity: .8;
+    radial-gradient(120% 55% at 50% 118%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 60%),
+    radial-gradient(1px 1px at 12% 18%, var(--star), transparent),
+    radial-gradient(1px 1px at 27% 72%, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 41% 33%, var(--star), transparent),
+    radial-gradient(1px 1px at 58% 12%, var(--star), transparent),
+    radial-gradient(1px 1px at 66% 58%, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 79% 26%, var(--star), transparent),
+    radial-gradient(1px 1px at 88% 81%, var(--star), transparent),
+    radial-gradient(1px 1px at 7% 63%, var(--star), transparent),
+    radial-gradient(1px 1px at 34% 91%, var(--star), transparent),
+    radial-gradient(1px 1px at 93% 47%, var(--star), transparent);
 }
+
+/* Entrada escalonada al cargar (solo con movimiento permitido) */
 @media (prefers-reduced-motion: no-preference) {
   .sky { animation: drift 120s linear infinite alternate; }
   @keyframes drift { to { translate: 0 -3%; } }
+  @keyframes appear { from { opacity: 0; } }
+  main, .foot { animation: appear 1.2s var(--ease) backwards; }
 }
 
-/* Halo de acento tras las frases: llamativo pero silencioso */
-.quotes { position: relative; isolation: isolate; }
-.quotes::before {
-  content: ""; position: absolute; z-index: -1; inset: -20% -15% auto auto; width: 70%; aspect-ratio: 1;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 14%, transparent), transparent);
-  filter: blur(20px); pointer-events: none;
-}
-
-/* Contacto: un enlace discreto con sobre */
-.contact { display: flex; }
-.mail {
-  display: inline-flex; align-items: center; gap: .625rem; padding: .625rem 1.125rem;
-  border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: .9375rem; color: var(--ink);
-  transition: border-color .2s, color .2s, background-color .2s;
-}
-.mail svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.mail:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in oklab, var(--accent) 6%, transparent); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* Pie: una sola línea discreta */
-.foot { padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
-.foot p { margin-right: auto; }
-.social { display: flex; gap: .25rem; }
-.social a { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; text-decoration: none; transition: color .2s, background-color .2s; }
-.social svg { width: 1.125rem; height: 1.125rem; fill: currentColor; }
-.social a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
-
-/* Entrada suave al hacer scroll (mejora progresiva, sin fallback: es decorativo) */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
-    .contact, .foot { animation: rise auto linear backwards; animation-timeline: view(); animation-range: entry 0% entry 80%; }
-  }
-}
-
-/* Botón de tema: pastilla con sol y luna, el activo se desliza */
+/* Botón de tema: pastilla con sol y luna; el activo se desliza */
 .theme {
   position: relative; display: inline-flex; flex: none;
-  width: 3.5rem; height: 1.75rem; padding: 0;
-  border: 1px solid var(--line); border-radius: 999px;
+  inline-size: 3.5rem; block-size: 2rem; padding: 0;
+  border: 1px solid var(--edge); border-radius: 999px;
   background: transparent; color: var(--muted); cursor: pointer;
 }
 .theme[hidden] { display: none; }
 .theme::before {
-  content: ""; position: absolute; inset: 2px auto 2px 2px; width: calc(50% - 2px);
-  border-radius: 999px; background: var(--ink); transition: translate .35s var(--ease);
+  content: ""; position: absolute; inset: 2px auto 2px 2px; inline-size: calc(50% - 2px);
+  border-radius: 999px; background: var(--ink);
 }
 :root[data-theme="dark"] .theme::before { translate: 100% 0; }
+@media (prefers-reduced-motion: no-preference) { .theme::before { transition: translate .35s var(--ease); } }
 .theme svg {
-  position: relative; width: 50%; height: 100%; padding: .375rem;
+  position: relative; inline-size: 50%; block-size: 100%; padding: .4375rem;
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   transition: color .35s var(--ease);
 }
 :root:not([data-theme="dark"]) .theme .sun,
 :root[data-theme="dark"] .theme .moon { color: var(--bg); }
-.theme:hover { border-color: var(--faint); }
+.theme:hover { border-color: var(--ink); }
+.theme:focus-visible { border-radius: 999px; }
 
-.missing h1 { font-family: var(--serif); font-size: 2.5rem; font-weight: 400; letter-spacing: -.02em; }
+.missing h1 { font-size: clamp(2rem, 1rem + 4vw, 3rem); font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
 .missing p { margin-top: 1rem; }
 
 @media (pointer: coarse) {
-  .theme { width: 4.5rem; height: 2.75rem; }
+  .social-link { inline-size: 3.25rem; block-size: 3.25rem; }
+  .theme { inline-size: 4.5rem; block-size: 2.75rem; }
   .theme svg { padding: .7rem; }
-  .next { display: inline-block; padding-block: .75rem; }
-  .social a { width: 2.75rem; height: 2.75rem; }
 }
+@media (prefers-contrast: more) {
+  :root { --muted: light-dark(#1e293b, #cbd5e1); --line: var(--edge); }
+}
+@media (forced-colors: active) {
+  .mark { background: Highlight; box-shadow: none; }
+  .mail { border: 1px solid ButtonText; }
+  .theme::before { background: Highlight; }
+}
+
+/* Móvil: botón de correo a todo el ancho y las cuatro redes repartidas por igual */
 @media (max-width: 30rem) {
-  .foot p { flex-basis: 100%; }
+  .shell { padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right)); }
+  main { justify-content: flex-start; padding-block: 2.5rem 3rem; }
+  .hero, .actions { inline-size: 100%; }
+  .mail { inline-size: 100%; justify-content: center; min-block-size: 3.25rem; }
+  .socials { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .social-link { inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: 1rem; max-block-size: 4.5rem; }
+  .social-link:focus-visible { border-radius: 1rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; }
-}
-:root[data-theme="light"] .sky { opacity: .35; }
+/* Escritorio amplio y pantallas bajas */
+@media (min-width: 64rem) { .shell { max-width: 44rem; } .lead { font-size: 1.0625rem; } }
+@media (max-height: 30rem) and (orientation: landscape) { main { justify-content: flex-start; padding-block: 1.5rem; } }
