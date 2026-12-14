@@ -1,6 +1,6 @@
 /* Estilo original: cielo estrellado, Google Sans, un solo acento.
    Tokens de la paleta Tailwind (slate + indigo) y escala de espaciado de 4px.
-   Guías aplicadas: Modern Web Guidance (typography, color, motion, dark-mode-toggle, natural-interactions). */
+   Se adapta al modo claro u oscuro del sistema. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f8fafc, #000);                 /* slate-50 / negro original */
@@ -13,10 +13,6 @@
   --sans: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 
-  /* El <meta name="color-scheme"> solo es una pista: se refleja aquí para que el cascade lo siga.
-     Sin JS queda "light dark" y se respeta el sistema. */
-  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
-  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -47,9 +43,6 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
 }
 main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(3rem, 9vh, 6rem); gap: clamp(2.5rem, 7vh, 3.5rem); }
-
-/* Cabecera: solo el selector de tema, a la derecha */
-.top { display: flex; justify-content: flex-end; }
 
 /* Presentación: el nombre es pequeño y callado; el protagonista es el cielo */
 .hero { display: flex; flex-direction: column; align-items: flex-start; }
@@ -112,37 +105,11 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
   main, .foot { animation: appear 1.2s var(--ease) backwards; }
 }
 
-/* Botón de tema: pastilla con sol y luna; el activo se desliza */
-.theme {
-  position: relative; display: inline-flex; flex: none;
-  inline-size: 3.5rem; block-size: 2rem; padding: 0;
-  border: 1px solid var(--edge); border-radius: 999px;
-  background: transparent; color: var(--muted); cursor: pointer;
-}
-.theme[hidden] { display: none; }
-.theme::before {
-  content: ""; position: absolute; inset: 2px auto 2px 2px; inline-size: calc(50% - 2px);
-  border-radius: 999px; background: var(--ink);
-}
-:root[data-theme="dark"] .theme::before { translate: 100% 0; }
-@media (prefers-reduced-motion: no-preference) { .theme::before { transition: translate .35s var(--ease); } }
-.theme svg {
-  position: relative; inline-size: 50%; block-size: 100%; padding: .4375rem;
-  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-  transition: color .35s var(--ease);
-}
-:root:not([data-theme="dark"]) .theme .sun,
-:root[data-theme="dark"] .theme .moon { color: var(--bg); }
-.theme:hover { border-color: var(--ink); }
-.theme:focus-visible { border-radius: 999px; }
-
 .missing h1 { font-size: clamp(2rem, 1rem + 4vw, 3rem); font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
 .missing p { margin-top: 1rem; }
 
 @media (pointer: coarse) {
   .social-link { inline-size: 3.25rem; block-size: 3.25rem; }
-  .theme { inline-size: 4.5rem; block-size: 2.75rem; }
-  .theme svg { padding: .7rem; }
 }
 @media (prefers-contrast: more) {
   :root { --muted: light-dark(#1e293b, #cbd5e1); --line: var(--edge); }
@@ -150,7 +117,6 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 @media (forced-colors: active) {
   .mark { background: Highlight; box-shadow: none; }
   .mail { border: 1px solid ButtonText; }
-  .theme::before { background: Highlight; }
 }
 
 /* Móvil: botón de correo a todo el ancho y las cuatro redes repartidas por igual */

@@ -38,22 +38,10 @@ fn head(title: &str) -> String {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=14">
-<script src="/site.js?v=3"></script>
+<link rel="stylesheet" href="/styles.css?v=15">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
-    )
-}
-
-fn header() -> String {
-    String::from(
-        r#"<header class="top">
-  <button id="theme" class="theme" type="button" aria-label="Cambiar a modo oscuro" hidden>
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
-  </button>
-</header>"#,
     )
 }
 
@@ -81,7 +69,6 @@ pub fn render() -> String {
 <body>
 <div class="sky" aria-hidden="true"></div>
 <div class="shell">
-{header}
 <main>
   <section class="hero">
     <h1 class="name"><span class="mark" aria-hidden="true"></span>{name}</h1>
@@ -100,7 +87,6 @@ pub fn render() -> String {
 </body>
 </html>"#,
         head = head(NAME),
-        header = header(),
         name = esc(NAME),
         socials = socials(),
         footer = footer(),
@@ -110,9 +96,8 @@ pub fn render() -> String {
 pub fn not_found() -> String {
     format!(
         r#"{head}
-<body><div class="sky" aria-hidden="true"></div><div class="shell">{header}<main class="missing"><h1>Esta página no existe</h1><p><a href="/">Volver al inicio</a></p></main>{footer}</div></body></html>"#,
+<body><div class="sky" aria-hidden="true"></div><div class="shell"><main class="missing"><h1>Esta página no existe</h1><p><a href="/">Volver al inicio</a></p></main>{footer}</div></body></html>"#,
         head = head("Página no encontrada"),
-        header = header(),
         footer = footer()
     )
 }
