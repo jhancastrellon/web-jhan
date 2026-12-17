@@ -51,13 +51,16 @@ fn head(title: &str) -> String {
 
 /// Fondo espacial: Orión y Casiopea dibujadas como SVG (sin JavaScript), sobre las estrellas de CSS.
 const SKY: &str = r#"<div class="sky" aria-hidden="true">
-<svg class="const orion" viewBox="0 0 300 400" focusable="false">
-<g class="lines"><path pathLength="1" d="M80 60 145 35 210 70"/><path pathLength="1" d="M80 60 115 185 150 178 185 170 210 70"/><path pathLength="1" d="M115 185 95 310"/><path pathLength="1" d="M185 170 225 320"/></g>
-<g class="stars"><circle cx="80" cy="60" r="5"/><circle cx="145" cy="35" r="2.5"/><circle cx="210" cy="70" r="4"/><circle cx="115" cy="185" r="3.5"/><circle cx="150" cy="178" r="3.5"/><circle cx="185" cy="170" r="3.5"/><circle cx="95" cy="310" r="3.5"/><circle cx="225" cy="320" r="5.5"/></g>
+<i class="meteor"></i><i class="meteor m2"></i>
+<svg class="const orion" viewBox="70 70 160 250" focusable="false">
+<defs><radialGradient id="m42"><stop offset="0" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="neb" cx="149" cy="259" rx="17" ry="22" fill="url(#m42)"/>
+<g class="lines"><path pathLength="1" d="M95 119 149 91 177 131"/><path pathLength="1" d="M95 119 134 221 148 213 158 203 177 131"/><path pathLength="1" d="M134 221 118 307"/><path pathLength="1" d="M158 203 207 290"/><path pathLength="1" d="M148 213 149 253 149 265"/></g>
+<g class="stars"><circle class="red" cx="95" cy="119" r="5"/><circle cx="149" cy="91" r="2.8"/><circle cx="177" cy="131" r="4"/><circle cx="134" cy="221" r="3.8"/><circle cx="148" cy="213" r="4"/><circle cx="158" cy="203" r="3.5"/><circle cx="118" cy="307" r="3.5"/><circle class="blue" cx="207" cy="290" r="5"/><circle cx="149" cy="253" r="1.8"/><circle cx="149" cy="259" r="2.2"/><circle cx="149" cy="265" r="1.8"/></g>
 </svg>
-<svg class="const casiopea" viewBox="0 0 200 90" focusable="false">
-<g class="lines"><path pathLength="1" d="M10 60 50 20 95 55 140 15 190 50"/></g>
-<g class="stars"><circle cx="10" cy="60" r="3"/><circle cx="50" cy="20" r="3.5"/><circle cx="95" cy="55" r="3"/><circle cx="140" cy="15" r="3.5"/><circle cx="190" cy="50" r="2.5"/></g>
+<svg class="const casiopea" viewBox="0 20 190 70" focusable="false">
+<g class="lines"><path pathLength="1" d="M13 32 57 53 100 50 125 75 171 60"/></g>
+<g class="stars"><circle cx="13" cy="32" r="2.5"/><circle cx="57" cy="53" r="3"/><circle cx="100" cy="50" r="3.5"/><circle cx="125" cy="75" r="3.5"/><circle cx="171" cy="60" r="3.5"/></g>
 </svg>
 </div>"#;
 
