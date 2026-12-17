@@ -31,22 +31,35 @@ fn head(title: &str) -> String {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=19">
+<link rel="stylesheet" href="/styles.css?v=20">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
     )
 }
+
+/// Fondo espacial: Orión y Casiopea dibujadas como SVG (sin JavaScript), sobre las estrellas de CSS.
+const SKY: &str = r#"<div class="sky" aria-hidden="true">
+<svg class="const orion" viewBox="0 0 300 400" focusable="false">
+<g class="lines"><path pathLength="1" d="M80 60 145 35 210 70"/><path pathLength="1" d="M80 60 115 185 150 178 185 170 210 70"/><path pathLength="1" d="M115 185 95 310"/><path pathLength="1" d="M185 170 225 320"/></g>
+<g class="stars"><circle cx="80" cy="60" r="5"/><circle cx="145" cy="35" r="2.5"/><circle cx="210" cy="70" r="4"/><circle cx="115" cy="185" r="3.5"/><circle cx="150" cy="178" r="3.5"/><circle cx="185" cy="170" r="3.5"/><circle cx="95" cy="310" r="3.5"/><circle cx="225" cy="320" r="5.5"/></g>
+</svg>
+<svg class="const casiopea" viewBox="0 0 200 90" focusable="false">
+<g class="lines"><path pathLength="1" d="M10 60 50 20 95 55 140 15 190 50"/></g>
+<g class="stars"><circle cx="10" cy="60" r="3"/><circle cx="50" cy="20" r="3.5"/><circle cx="95" cy="55" r="3"/><circle cx="140" cy="15" r="3.5"/><circle cx="190" cy="50" r="2.5"/></g>
+</svg>
+</div>"#;
 
 /// Flecha de salida compartida por todas las tarjetas.
 const GO: &str = r#"<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>"#;
@@ -74,6 +87,7 @@ pub fn render() -> String {
     format!(
         r#"{head}
 <body>
+{sky}
 <div class="shell">
 <main>
   <header class="hero">
@@ -94,6 +108,7 @@ pub fn render() -> String {
         head = head(NAME),
         name = esc(NAME),
         handle = esc(HANDLE),
+        sky = SKY,
         go = GO,
         socials = socials(),
         footer = footer(),
@@ -103,8 +118,9 @@ pub fn render() -> String {
 pub fn not_found() -> String {
     format!(
         r#"{head}
-<body><div class="shell"><main class="missing"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="mail" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
+<body>{sky}<div class="shell"><main class="missing"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="mail" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
         head = head("Página no encontrada"),
+        sky = SKY,
         footer = footer()
     )
 }
