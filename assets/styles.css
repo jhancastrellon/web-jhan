@@ -1,39 +1,30 @@
-/* Cielo estrellado, Google Sans y un solo acento azul. Una columna central: nombre, usuario y una pila de tarjetas de enlace.
-   Tokens: color (slate + azul original), espaciado en escala de 4px, radios y movimiento.
-   Se adapta al modo claro u oscuro del sistema. */
+/* Negro absoluto, Google Sans y blanco puro. Sin adornos: la jerarquía la hacen la escala, el filo fino y un solo gesto,
+   el relleno de color que cruza cada banner al acercarse el cursor o el dedo.
+   Tokens: color, espaciado en escala de 4px, forma y movimiento. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
   /* Color */
-  --bg: light-dark(#f8fafc, #000);
-  --ink: light-dark(#0f172a, #f1f5f9);
-  --muted: light-dark(#475569, #94a3b8);
-  --line: light-dark(#e2e8f0, #1e293b);
-  --edge: #64748b;                                   /* bordes de controles: ≥3:1 en ambos temas */
-  --accent: light-dark(#2742c4, #9fb4ff);            /* azul original */
-  --on-accent: light-dark(#fff, #000);
-  --star: light-dark(#64748b, #fff);
-  --card: light-dark(#fff, #0a1020);
-  --card-line: light-dark(#dbe3ee, #1c2842);
-  --card-hl: light-dark(transparent, rgb(255 255 255 / .06));   /* filo de luz en el borde superior */
-  --shade: light-dark(rgb(15 23 42 / .22), rgb(0 0 0 / .85));
-  --brand-instagram: light-dark(#d62e50, #ff6b87);
-  --brand-facebook: light-dark(#1260d4, #5b9bff);
+  --bg: #000;
+  --ink: #fff;
+  --muted: #8b9096;                                  /* 6:1 sobre negro */
+  --line: #2f3336;
+  --line-strong: #e7e9ea;
+  --brand-instagram: #d62e50;
+  --brand-facebook: #1565d8;
 
   /* Espaciado (múltiplos de 4px) */
   --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem;
-  --s-5: 1.25rem; --s-6: 1.5rem; --s-8: 2rem; --s-12: 3rem;
+  --s-5: 1.25rem; --s-6: 1.5rem; --s-8: 2rem; --s-12: 3rem; --s-16: 4rem;
 
   /* Forma y movimiento */
-  --r-card: 1.25rem;
-  --r-ico: .875rem;
-  --r-pill: 999px;
+  --r: .25rem;
   --sans: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--bg); }
 body {
   margin: 0;
   background: var(--bg);
@@ -41,128 +32,105 @@ body {
   font: 400 1rem/1.6 var(--sans);
   font-size-adjust: from-font;
   -webkit-font-smoothing: antialiased;
-  transition: background-color .3s var(--ease), color .3s var(--ease);
 }
-::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+::selection { background: var(--ink); color: var(--bg); }
 a { color: inherit; }
-:where(a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--s-2); }
+:where(a):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 
 .shell {
-  max-width: 32rem;
+  max-width: 40rem;
   min-height: 100dvh;
   margin: 0 auto;
   padding: var(--s-6) max(var(--s-5), env(safe-area-inset-right)) max(var(--s-6), env(safe-area-inset-bottom)) max(var(--s-5), env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
 }
-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(var(--s-8), 8vh, 5rem); gap: clamp(2rem, 6vh, 2.75rem); }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(var(--s-8), 8vh, 5rem); gap: clamp(2.5rem, 8vh, 4rem); }
 
-/* Presentación: sin avatar, la tipografía hace de retrato */
-.hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.name { font-size: clamp(2.125rem, 1.7rem + 2.2vw, 2.875rem); font-weight: 700; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
-.handle { margin-top: var(--s-2); color: var(--accent); font-size: .9375rem; font-weight: 500; letter-spacing: .01em; }
-.lead { margin-top: var(--s-4); max-inline-size: 30ch; color: var(--muted); text-wrap: balance; }
+/* Presentación: el nombre es el gesto; a la izquierda, a gran escala, sin retrato */
+.hero { display: flex; flex-direction: column; align-items: flex-start; }
+.name { font-size: clamp(2.5rem, 1.4rem + 5.2vw, 4.5rem); font-weight: 700; line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
+.handle { margin-top: var(--s-4); color: var(--muted); font-size: .9375rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 
-/* Pila de tarjetas: el correo es la acción principal y las redes siguen debajo */
-.stack { display: flex; flex-direction: column; gap: var(--s-3); }
+/* Pila de banners: negros, de filo fino; solo cambian de color al acercarse */
+.stack { display: flex; flex-direction: column; gap: var(--s-2); }
 .mail, .social-link {
-  --brand: var(--ink);
-  position: relative;
-  display: flex; align-items: center; gap: var(--s-4);
-  min-block-size: 4.25rem; padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
-  border: 1px solid var(--card-line); border-radius: var(--r-card);
-  background: var(--card); color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent;
-  box-shadow: inset 0 1px 0 var(--card-hl), 0 1px 2px var(--shade), 0 14px 28px -18px var(--shade);
-  transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease), box-shadow .25s var(--ease), translate .25s var(--ease), scale .15s var(--ease);
+  --brand: #fff;        /* color de relleno al acercarse */
+  --on: #000;           /* tinta sobre ese relleno */
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: var(--s-5);
+  min-block-size: 4.5rem; padding: var(--s-4) var(--s-6);
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--bg); color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: color .25s var(--ease), border-color .25s var(--ease), scale .15s var(--ease);
 }
-.social-link[data-red="instagram"] { --brand: var(--brand-instagram); }
-.social-link[data-red="facebook"] { --brand: var(--brand-facebook); }
+.mail { border-color: var(--line-strong); }
+.social-link[data-red="instagram"] { --brand: var(--brand-instagram); --on: #fff; }
+.social-link[data-red="facebook"] { --brand: var(--brand-facebook); --on: #fff; }
 
-.ico {
-  display: grid; place-items: center; flex: none; inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--r-ico);
-  background: color-mix(in oklab, var(--brand) 12%, transparent); color: var(--brand);
-  transition: background-color .2s var(--ease), color .2s var(--ease);
+/* El relleno entra desde la izquierda */
+.mail::before, .social-link::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--brand);
+  transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease);
 }
-.ico svg { inline-size: 1.375rem; block-size: 1.375rem; fill: currentColor; }
-.lbl { flex: 1; min-inline-size: 0; font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; }
+
+.ico { display: grid; place-items: center; flex: none; inline-size: 1.5rem; block-size: 1.5rem; }
+.ico svg { inline-size: 100%; block-size: 100%; fill: currentColor; }
+.mail .ico svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.lbl { flex: 1; min-inline-size: 0; font-size: .9375rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .go {
-  flex: none; inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-  opacity: .55; transition: opacity .2s var(--ease), translate .25s var(--ease);
+  flex: none; inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  opacity: .5; transition: opacity .25s var(--ease), translate .35s var(--ease);
 }
 
-/* Correo: tarjeta sólida, la única con relleno */
-.mail { background: var(--ink); border-color: transparent; color: var(--bg); }
-.mail .ico { background: color-mix(in oklab, var(--bg) 16%, transparent); color: inherit; }
-.mail .ico svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
-.mail .go { opacity: .7; }
-
-/* Estados: elevar al pasar el cursor, hundir al pulsar, color de marca al enfocar */
+/* Estados: cursor, dedo (pulsar) y teclado dan el mismo resultado */
 @media (hover: hover) {
-  .mail:hover, .social-link:hover { translate: 0 -2px; }
+  .mail:hover, .social-link:hover { color: var(--on); border-color: var(--brand); }
+  .mail:hover::before, .social-link:hover::before { transform: scaleX(1); }
+  .mail:hover .go, .social-link:hover .go { opacity: 1; translate: .25rem -.25rem; }
 }
-.mail:hover, .mail:active, .mail:focus-visible { background: var(--accent); color: var(--on-accent); }
-.mail:hover .ico, .mail:focus-visible .ico { background: color-mix(in oklab, var(--on-accent) 18%, transparent); }
-.social-link:hover, .social-link:active, .social-link:focus-visible {
-  border-color: var(--brand);
-  box-shadow: inset 0 1px 0 var(--card-hl), 0 0 0 var(--s-1) color-mix(in oklab, var(--brand) 14%, transparent), 0 16px 30px -18px var(--shade);
-}
-.social-link:hover .ico, .social-link:active .ico, .social-link:focus-visible .ico { background: color-mix(in oklab, var(--brand) 20%, transparent); }
-.mail:hover .go, .mail:focus-visible .go, .social-link:hover .go, .social-link:focus-visible .go { opacity: 1; translate: 2px -2px; }
-.mail:active, .social-link:active { scale: .985; }
-.mail:focus-visible, .social-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: var(--r-card); }
-.mail:focus-visible { outline-color: var(--accent); }
+.mail:active, .social-link:active, .mail:focus-visible, .social-link:focus-visible { color: var(--on); border-color: var(--brand); }
+.mail:active::before, .social-link:active::before, .mail:focus-visible::before, .social-link:focus-visible::before { transform: scaleX(1); }
+.mail:active .go, .social-link:active .go, .mail:focus-visible .go, .social-link:focus-visible .go { opacity: 1; translate: .25rem -.25rem; }
+.mail:active, .social-link:active { scale: .99; }
+.mail:focus-visible, .social-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Estado de error (404): dice qué pasó y cómo salir */
-.missing { align-items: center; text-align: center; gap: 0; }
-.missing h1 { font-size: clamp(2rem, 1rem + 4vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
-.missing p { margin-block: var(--s-3) var(--s-6); color: var(--muted); max-inline-size: 38ch; }
-.missing .mail { display: inline-flex; min-block-size: 3rem; padding: var(--s-3) var(--s-6); border-radius: var(--r-pill); font-weight: 500; }
-.missing .mail:focus-visible { border-radius: var(--r-pill); }
+.missing { align-items: flex-start; gap: 0; }
+.missing h1 { font-size: clamp(2.5rem, 1.4rem + 5.2vw, 4.5rem); font-weight: 700; line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
+.missing p { margin-block: var(--s-4) var(--s-8); color: var(--muted); max-inline-size: 38ch; }
+.missing .mail { display: inline-flex; min-block-size: 3.5rem; padding: var(--s-3) var(--s-8); font-size: .9375rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 
 /* Pie */
-.foot { padding-top: var(--s-6); border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; text-align: center; }
+.foot { padding-top: var(--s-6); border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
 
-/* Cielo: estrellas fijas en CSS, un resplandor sobre el nombre y un horizonte luminoso al pie */
-.sky {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .9;
-  background:
-    radial-gradient(70% 38% at 50% 0%, color-mix(in oklab, var(--accent) 20%, transparent), transparent 70%),
-    radial-gradient(120% 55% at 50% 118%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 60%),
-    radial-gradient(1px 1px at 12% 18%, var(--star), transparent),
-    radial-gradient(1px 1px at 27% 72%, var(--star), transparent),
-    radial-gradient(1.5px 1.5px at 41% 33%, var(--star), transparent),
-    radial-gradient(1px 1px at 58% 12%, var(--star), transparent),
-    radial-gradient(1px 1px at 66% 58%, var(--star), transparent),
-    radial-gradient(1.5px 1.5px at 79% 26%, var(--star), transparent),
-    radial-gradient(1px 1px at 88% 81%, var(--star), transparent),
-    radial-gradient(1px 1px at 7% 63%, var(--star), transparent),
-    radial-gradient(1px 1px at 34% 91%, var(--star), transparent),
-    radial-gradient(1px 1px at 93% 47%, var(--star), transparent);
-}
-
-/* Movimiento: una sola entrada escalonada (cabecera, luego cada tarjeta) y la deriva lenta del cielo, solo si el usuario lo permite */
+/* Movimiento: una sola entrada escalonada, solo si el usuario lo permite */
 @media (prefers-reduced-motion: no-preference) {
-  .sky { animation: drift 120s linear infinite alternate; }
-  @keyframes drift { to { translate: 0 -3%; } }
   @keyframes rise { from { opacity: 0; translate: 0 .75rem; } }
   .hero, .stack li, .foot, .missing > * { animation: rise .8s var(--ease) backwards; }
-  .stack li:nth-child(1) { animation-delay: .12s; }
-  .stack li:nth-child(2) { animation-delay: .19s; }
-  .stack li:nth-child(3) { animation-delay: .26s; }
-  .stack li:nth-child(4) { animation-delay: .33s; }
-  .stack li:nth-child(5) { animation-delay: .4s; }
-  .foot { animation-delay: .5s; }
+  .stack li:nth-child(1) { animation-delay: .1s; }
+  .stack li:nth-child(2) { animation-delay: .16s; }
+  .stack li:nth-child(3) { animation-delay: .22s; }
+  .stack li:nth-child(4) { animation-delay: .28s; }
+  .stack li:nth-child(5) { animation-delay: .34s; }
+  .foot { animation-delay: .45s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mail::before, .social-link::before, .go { transition: none; }
 }
 
 /* Adaptaciones */
-@media (prefers-contrast: more) { :root { --muted: light-dark(#1e293b, #cbd5e1); --line: var(--edge); --card-line: var(--edge); } }
+@media (prefers-contrast: more) { :root { --muted: #c4c8cc; --line: #8b9096; } }
 @media (forced-colors: active) {
   .mail, .social-link { border: 1px solid ButtonText; }
-  .mail:hover, .mail:focus-visible, .social-link:hover, .social-link:active, .social-link:focus-visible { border-color: Highlight; color: Highlight; }
+  .mail:hover, .mail:focus-visible, .social-link:hover, .social-link:focus-visible { border-color: Highlight; color: Highlight; }
 }
-@media (min-width: 64rem) { .shell { max-width: 34rem; } .lead { font-size: 1.0625rem; } }
 @media (max-height: 34rem) and (orientation: landscape) { main { justify-content: flex-start; padding-block: var(--s-6); } }
-@media (max-width: 30rem) { main { justify-content: flex-start; padding-block: 2.5rem var(--s-8); } }
+@media (max-width: 30rem) {
+  main { justify-content: flex-start; padding-block: var(--s-12) var(--s-8); }
+  .mail, .social-link { padding-inline: var(--s-5); gap: var(--s-4); }
+  .lbl { letter-spacing: .12em; }
+}

@@ -31,18 +31,17 @@ fn head(title: &str) -> String {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=18">
+<link rel="stylesheet" href="/styles.css?v=19">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
@@ -75,13 +74,11 @@ pub fn render() -> String {
     format!(
         r#"{head}
 <body>
-<div class="sky" aria-hidden="true"></div>
 <div class="shell">
 <main>
   <header class="hero">
     <h1 class="name">{name}</h1>
     <p class="handle">{handle}</p>
-    <p class="lead">Encuéntrame en redes sociales o escríbeme un correo.</p>
   </header>
   <nav class="links" aria-label="Enlaces">
     <ul class="stack">
@@ -106,7 +103,7 @@ pub fn render() -> String {
 pub fn not_found() -> String {
     format!(
         r#"{head}
-<body><div class="sky" aria-hidden="true"></div><div class="shell"><main class="missing"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="mail" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
+<body><div class="shell"><main class="missing"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="mail" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
         head = head("Página no encontrada"),
         footer = footer()
     )
