@@ -1,6 +1,6 @@
 //! Plantilla HTML. Todo texto de `content` pasa por `esc`.
 
-use crate::content::{NAME, SOCIAL};
+use crate::content::{HANDLE, NAME, SOCIAL};
 
 const YEAR: &str = "2026";
 const DESCRIPTION: &str =
@@ -42,19 +42,22 @@ fn head(title: &str) -> String {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=17">
+<link rel="stylesheet" href="/styles.css?v=18">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
     )
 }
 
+/// Flecha de salida compartida por todas las tarjetas.
+const GO: &str = r#"<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>"#;
+
 fn socials() -> String {
     SOCIAL
         .iter()
         .map(|s| {
             format!(
-                "<li><a class=\"social-link\" data-red=\"{slug}\" href=\"{url}\" rel=\"me noopener noreferrer\" target=\"_blank\" aria-label=\"{name} (se abre en una pestaña nueva)\" title=\"{name}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{icon}</svg></a></li>",
+                "<li><a class=\"social-link\" data-red=\"{slug}\" href=\"{url}\" rel=\"me noopener noreferrer\" target=\"_blank\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{icon}</svg></span><span class=\"lbl\">{name}<span class=\"visually-hidden\"> (se abre en una pestaña nueva)</span></span>{GO}</a></li>",
                 url = esc(s.url),
                 name = esc(s.name),
                 slug = esc(s.slug),
@@ -75,17 +78,17 @@ pub fn render() -> String {
 <div class="sky" aria-hidden="true"></div>
 <div class="shell">
 <main>
-  <section class="hero">
-    <h1 class="name"><span class="mark" aria-hidden="true"></span>{name}</h1>
+  <header class="hero">
+    <h1 class="name">{name}</h1>
+    <p class="handle">{handle}</p>
     <p class="lead">Encuéntrame en redes sociales o escríbeme un correo.</p>
-    <div class="actions">
-      <a class="mail" href="/correo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Enviar un correo</a>
-    </div>
-  </section>
-  <section class="links" aria-labelledby="redes">
-    <h2 id="redes" class="visually-hidden">Redes sociales</h2>
-    <ul class="socials">{socials}</ul>
-  </section>
+  </header>
+  <nav class="links" aria-label="Enlaces">
+    <ul class="stack">
+      <li><a class="mail" href="/correo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><span class="lbl">Enviar un correo</span>{go}</a></li>
+      {socials}
+    </ul>
+  </nav>
 </main>
 {footer}
 </div>
@@ -93,6 +96,8 @@ pub fn render() -> String {
 </html>"#,
         head = head(NAME),
         name = esc(NAME),
+        handle = esc(HANDLE),
+        go = GO,
         socials = socials(),
         footer = footer(),
     )

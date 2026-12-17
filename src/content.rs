@@ -10,6 +10,8 @@ pub struct Social {
 }
 
 pub const NAME: &str = "Jhan Castrellón";
+/// Usuario común a todas las redes; se muestra bajo el nombre.
+pub const HANDLE: &str = "@jhancastrellon";
 /// Solo se usa en la redirección de `/correo`; nunca se imprime en el HTML.
 pub const EMAIL: &str = "contacto@jhancastrellon.com";
 
