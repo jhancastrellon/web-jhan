@@ -1,7 +1,9 @@
 //! Contenido editable del sitio. Cambia los textos aquí; la plantilla los escapa.
 //!
-//! BORRADOR: la presentación, el rol y las tres líneas de experiencia se redactaron a partir de lo
-//! que pediste (análisis de datos, riesgo territorial, investigación). Corrígelos antes de publicar.
+//! BORRADOR: el rol y las tres líneas de experiencia se redactaron a partir de lo que pediste
+//! (análisis de datos, riesgo territorial, investigación). Corrígelos antes de publicar.
+//! La presentación (INTRO) incluye lo que dijiste de ti: ciberseguridad, privacidad digital,
+//! Administración de Empresas y seguridad electrónica.
 
 pub struct Social {
     pub name: &'static str,
@@ -31,9 +33,11 @@ pub const ROLE: &str = "Análisis de datos, riesgo territorial e investigación"
 pub const PLACE: &str = "Colombia";
 
 /// Presentación: una frase por línea.
-pub const INTRO: [&str; 3] = [
+pub const INTRO: [&str; 5] = [
     "Hola, soy Jhan.",
     "Analizo datos para entender cómo se distribuye el riesgo en el territorio.",
+    "Me interesan la ciberseguridad y la privacidad digital.",
+    "Estudio Administración de Empresas y tengo amplios conocimientos en seguridad electrónica.",
     "Me interesa lo que el relieve, los ríos y las personas dejan escrito en el mapa.",
 ];
 

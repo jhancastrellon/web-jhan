@@ -48,7 +48,7 @@ fn head(title: &str) -> String {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=27">
+<link rel="stylesheet" href="/styles.css?v=29">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
@@ -60,7 +60,8 @@ fn head(title: &str) -> String {
 /// Flecha de salida compartida por los enlaces externos.
 const GO: &str = r#"<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>"#;
 /// Marca: tres picos en una línea.
-const MARK: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 9 7.5l4 7 2.5-4L21.5 19Z"/></svg>"#;
+/// Logo: cóndor andino planeando, visto de frente con las plumas primarias separadas.
+const MARK: &str = r#"<svg viewBox="0 0 48 20" aria-hidden="true"><path d="M24 1.2C25.4 1.2 26 2.2 25.8 3.4L26.2 4.8C32 3.4 40 2.2 47.6 3L43.4 5.6 46.4 5.8 41.2 7.4 44.2 8.4 39.2 9.2 41.8 10.6 37 10.6 39 12.2 33.4 11.6 30 12.6 28.4 12.8 27.2 15.6 28 18.6 24 17.2 20 18.6 20.8 15.6 19.6 12.8 18 12.6 14.6 11.6 9 12.2 11 10.6 6.2 10.6 8.8 9.2 3.8 8.4 6.8 7.4 1.6 5.8 4.6 5.6 .4 3C8 2.2 16 3.4 21.8 4.8L22.2 3.4C22 2.2 22.6 1.2 24 1.2Z"/></svg>"#;
 const PIN: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>"#;
 const OPEN_TAB: &str = r#"<span class="oculto"> (se abre en una pestaña nueva)</span>"#;
 

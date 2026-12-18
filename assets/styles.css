@@ -65,7 +65,7 @@ img, svg { display: block; }
   -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
 }
 .marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
-.marca svg { inline-size: 26px; block-size: 26px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.marca svg { inline-size: 42px; block-size: 17.5px; fill: var(--ink); stroke: none; }
 .barra nav { display: flex; gap: 22px; }
 .barra nav a { text-decoration: none; font-size: 14px; font-weight: 500; padding-block: 6px; color: color-mix(in srgb, var(--ink) 82%, transparent); transition: color .2s var(--ease); }
 @media (hover: hover) { .barra nav a:hover { color: var(--accent); } }
@@ -229,7 +229,7 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 
 /* El color de la hoja se funde en lugar de saltar */
 body, .hoja, .barra, .ficha, .avatar, .pildora, .campo select, .campo input, .mapa-tip { transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease); }
-.marca svg { transition: stroke .5s var(--ease); }
+.marca svg { transition: fill .5s var(--ease); }
 .derechos { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bandera { flex: none; display: block; }
 @media (forced-colors: active) { .bandera { forced-color-adjust: none; } }
