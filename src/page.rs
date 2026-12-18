@@ -1,10 +1,15 @@
 //! Plantilla HTML. Todo texto de `content` pasa por `esc`.
+//!
+//! No hay atributos `style` ni manejadores en línea: la CSP solo admite un script del propio origen
+//! (`/mapa.js`) y hojas de estilo externas.
 
-use crate::content::{HANDLE, NAME, SOCIAL};
+use crate::content::{HANDLE, INTRO, LOVE, NAME, PLACE, ROLE, SOCIAL, WORK};
+use crate::departamentos::{DEPARTAMENTOS, VIEW_H, VIEW_W};
 
 const YEAR: &str = "2026";
 const DESCRIPTION: &str =
-    "Página personal de Jhan Castrellón: encuentra sus redes sociales y escríbele un correo.";
+    "Jhan Castrellón: análisis de datos, riesgo territorial e investigación. \
+Relieve de las cordilleras y mapa de Colombia con sus departamentos y municipios.";
 
 /// Escapa los caracteres con significado en HTML.
 pub fn esc(s: &str) -> String {
@@ -32,88 +37,213 @@ fn head(title: &str) -> String {
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="color-scheme" content="light dark">
+<meta name="author" content="{name}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="twitter:creator" content="{handle}">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/styles.css?v=25">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
+        name = esc(NAME),
+        handle = esc(HANDLE),
     )
 }
 
-/// Fondo espacial: Orión y Casiopea dibujadas como SVG (sin JavaScript), sobre las estrellas de CSS.
-const SKY: &str = r#"<div class="sky" aria-hidden="true">
-<i class="meteor"></i><i class="meteor m2"></i>
-<svg class="const orion" viewBox="70 70 160 250" focusable="false">
-<defs><radialGradient id="m42"><stop offset="0" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>
-<ellipse class="neb" cx="149" cy="259" rx="17" ry="22" fill="url(#m42)"/>
-<g class="lines"><path pathLength="1" d="M95 119 149 91 177 131"/><path pathLength="1" d="M95 119 134 221 148 213 158 203 177 131"/><path pathLength="1" d="M134 221 118 307"/><path pathLength="1" d="M158 203 207 290"/><path pathLength="1" d="M148 213 149 253 149 265"/></g>
-<g class="stars"><circle class="red" cx="95" cy="119" r="5"/><circle cx="149" cy="91" r="2.8"/><circle cx="177" cy="131" r="4"/><circle cx="134" cy="221" r="3.8"/><circle cx="148" cy="213" r="4"/><circle cx="158" cy="203" r="3.5"/><circle cx="118" cy="307" r="3.5"/><circle class="blue" cx="207" cy="290" r="5"/><circle cx="149" cy="253" r="1.8"/><circle cx="149" cy="259" r="2.2"/><circle cx="149" cy="265" r="1.8"/></g>
-</svg>
-<svg class="const casiopea" viewBox="0 20 190 70" focusable="false">
-<g class="lines"><path pathLength="1" d="M13 32 57 53 100 50 125 75 171 60"/></g>
-<g class="stars"><circle cx="13" cy="32" r="2.5"/><circle cx="57" cy="53" r="3"/><circle cx="100" cy="50" r="3.5"/><circle cx="125" cy="75" r="3.5"/><circle cx="171" cy="60" r="3.5"/></g>
-</svg>
-</div>"#;
-
-/// Flecha de salida compartida por todas las tarjetas.
+/// Flecha de salida compartida por los enlaces externos.
 const GO: &str = r#"<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>"#;
+/// Marca: tres picos en una línea.
+const MARK: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 9 7.5l4 7 2.5-4L21.5 19Z"/></svg>"#;
+const PIN: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>"#;
+const OPEN_TAB: &str = r#"<span class="oculto"> (se abre en una pestaña nueva)</span>"#;
+
+fn bar() -> String {
+    format!(
+        r##"<header class="barra">
+  <a class="marca" href="#inicio" aria-label="{name}: inicio">{MARK}<span>Jhan</span></a>
+  <nav aria-label="Secciones"><a class="nav-acerca" href="#acerca">Acerca de</a><a href="#experiencia">Experiencia</a><a href="#relieve">Relieve</a><a href="#mapa">Mapa</a></nav>
+</header>"##,
+        name = esc(NAME)
+    )
+}
 
 fn socials() -> String {
     SOCIAL
         .iter()
         .map(|s| {
             format!(
-                "<li><a class=\"social-link\" data-red=\"{slug}\" href=\"{url}\" rel=\"me noopener noreferrer\" target=\"_blank\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{icon}</svg></span><span class=\"lbl\">{name}<span class=\"visually-hidden\"> (se abre en una pestaña nueva)</span></span>{GO}</a></li>",
+                r#"<li><a class="red" href="{url}" rel="me noopener noreferrer" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span class="oculto">{name}</span>{OPEN_TAB}</a></li>"#,
                 url = esc(s.url),
                 name = esc(s.name),
-                slug = esc(s.slug),
                 icon = s.icon
             )
         })
         .collect()
 }
 
+fn profile() -> String {
+    let intro: String = INTRO.iter().map(|l| format!("<p>{}</p>", esc(l))).collect();
+    format!(
+        r##"<section class="perfil" id="acerca" aria-labelledby="nombre">
+  <div class="cab">
+    <div class="avatar"><img src="/perfil.jpg" alt="Foto de perfil de {name}" width="512" height="512" fetchpriority="high" decoding="async"></div>
+    <div class="ident">
+      <h1 class="nombre" id="nombre">{name}</h1>
+      <p class="rol">{role}</p>
+      <p class="lugar">{PIN}<span>{place}</span></p>
+    </div>
+  </div>
+  <div class="intro">{intro}</div>
+  <div class="acciones">
+    <a class="pildora" href="/correo">Escríbeme{GO}</a>
+    <ul class="redes">{socials}</ul>
+  </div>
+</section>"##,
+        name = esc(NAME),
+        role = esc(ROLE),
+        place = esc(PLACE),
+        socials = socials(),
+    )
+}
+
+fn experience() -> String {
+    let rows: String = WORK
+        .iter()
+        .map(|w| {
+            format!(
+                r#"<li class="fila"><span class="ficha"><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg></span><div><h3>{title}</h3><p>{line}</p><p class="etq">{tags}</p></div></li>"#,
+                icon = w.icon,
+                title = esc(w.title),
+                line = esc(w.line),
+                tags = esc(w.tags),
+            )
+        })
+        .collect();
+    format!(
+        r#"<section class="sec" id="experiencia" aria-labelledby="h-exp"><h2 id="h-exp">Experiencia</h2><ul class="filas">{rows}</ul></section>"#
+    )
+}
+
+fn relief() -> &'static str {
+    r##"<section class="sec" id="relieve" aria-labelledby="h-rel">
+  <h2 id="h-rel">Relieve</h2>
+  <div class="relieve">
+    <figure class="relieve-fig">
+      <div class="sil"><img src="/relieve-colombia.png" alt="Relieve sombreado de Colombia recortado a sus fronteras: tres cordilleras andinas, la Sierra Nevada de Santa Marta y las llanuras del oriente" width="900" height="1261" loading="lazy" decoding="async"></div>
+      <figcaption>Sombreado calculado con luz del noroeste.</figcaption>
+    </figure>
+    <div class="relieve-txt">
+      <p>Al entrar a Colombia, los Andes se abren en tres cordilleras y dejan entre ellas los valles de los ríos Cauca y Magdalena. Hacia el oriente el terreno se aplana en los Llanos y la Amazonía.</p>
+      <dl class="cordilleras">
+        <div><dt>Cordillera Occidental</dt><dd>Separa el valle del Cauca de la costa del Pacífico.</dd></div>
+        <div><dt>Cordillera Central</dt><dd>Corre entre los valles del Cauca y del Magdalena.</dd></div>
+        <div><dt>Cordillera Oriental</dt><dd>La más ancha; se abre hacia los Llanos y sostiene los altiplanos de Cundinamarca y Boyacá.</dd></div>
+        <div><dt>Sierra Nevada de Santa Marta</dt><dd>Macizo costero junto al Caribe, separado de los Andes.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>"##
+}
+
+fn map() -> String {
+    let paths: String = DEPARTAMENTOS
+        .iter()
+        .map(|d| {
+            format!(
+                r#"<path class="depto" d="{}"><title>{}</title></path>"#,
+                d.d,
+                esc(d.name)
+            )
+        })
+        .collect();
+    let names: String = DEPARTAMENTOS
+        .iter()
+        .map(|d| format!("<li>{}</li>", esc(d.name)))
+        .collect();
+    format!(
+        r##"<section class="sec" id="mapa" aria-labelledby="h-map">
+  <h2 id="h-map">Mapa</h2>
+  <p class="lead">Colombia en <span class="cifra">33</span> departamentos y <span class="cifra">1.122</span> unidades municipales, incluidas las áreas no municipalizadas.</p>
+  <figure class="mapa">
+    <div class="mapa-controles" hidden></div>
+    <div class="mapa-info">
+      <p class="mapa-hover" aria-hidden="true">Pasa el cursor por un departamento para ver su nombre.</p>
+      <p class="mapa-estado" role="status"></p>
+    </div>
+    <div class="mapa-lienzo">
+      <svg class="mapa-svg" viewBox="0 0 {w} {h}" role="img" aria-labelledby="mapa-t" focusable="false">
+        <title id="mapa-t">Mapa de Colombia por departamentos</title>
+        <g class="deptos" fill-rule="evenodd">{paths}</g>
+      </svg>
+    </div>
+    <noscript><p class="nota">Con JavaScript activado el mapa añade los 1.122 municipios, zoom por departamento y búsqueda. Sin él se muestran los 33 departamentos.</p></noscript>
+    <details class="lista-deptos"><summary>Ver los 33 departamentos</summary><ul>{names}</ul></details>
+    <figcaption>Límites administrativos: DANE (marco geoestadístico 2020), publicados por <a href="https://www.geoboundaries.org" rel="noopener noreferrer" target="_blank">geoBoundaries</a>{OPEN_TAB} con licencia CC BY 4.0. Simplificados para la web.</figcaption>
+  </figure>
+</section>"##,
+        w = VIEW_W,
+        h = VIEW_H,
+    )
+}
+
+fn closing() -> String {
+    format!(
+        r#"<section class="cierre" aria-label="Contacto">
+  <p class="lema">{love}</p>
+  <a class="pildora" href="/correo">Escríbeme{GO}</a>
+  <div class="cover cover-pie" aria-hidden="true"><img src="/relieve-portada.png" alt="" width="1440" height="411" loading="lazy" decoding="async"></div>
+</section>"#,
+        love = esc(LOVE)
+    )
+}
+
 fn footer() -> String {
-    format!(r#"<footer class="foot"><p>© {YEAR} {name}. Todos los derechos reservados.</p></footer>"#, name = esc(NAME))
+    format!(
+        r##"<footer class="pie">
+  <p class="derechos">© {YEAR} {name}. Todos los derechos reservados. <svg class="bandera" width="18" height="12" viewBox="0 0 18 12" role="img" aria-label="Colombia"><clipPath id="bandera-co"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#bandera-co)"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></g></svg></p>
+  <p class="creditos">Relieve calculado a partir de <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">Terrain Tiles</a>{OPEN_TAB} de AWS Open Data.</p>
+  <a href="#inicio">Volver arriba</a>
+</footer>"##,
+        name = esc(NAME)
+    )
 }
 
 pub fn render() -> String {
     format!(
         r#"{head}
-<body>
-{sky}
-<div class="shell">
+<body id="inicio">
+<div class="fondo">
+<div class="hoja">
+{bar}
 <main>
-  <header class="hero">
-    <h1 class="name">{name}</h1>
-    <p class="handle">{handle}</p>
-  </header>
-  <nav class="links" aria-label="Enlaces">
-    <ul class="stack">
-      <li><a class="mail" href="/correo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><span class="lbl">Enviar un correo</span>{go}</a></li>
-      {socials}
-    </ul>
-  </nav>
+  <div class="cover"><img src="/relieve-portada.png" alt="Relieve sombreado de las cordilleras colombianas" width="1440" height="411" fetchpriority="high" decoding="async"></div>
+  {profile}
+  {experience}
+  {relief}
+  {map}
+  {closing}
 </main>
 {footer}
 </div>
+</div>
+<script src="/mapa.js?v=3" defer></script>
 </body>
 </html>"#,
-        head = head(NAME),
-        name = esc(NAME),
-        handle = esc(HANDLE),
-        sky = SKY,
-        go = GO,
-        socials = socials(),
+        head = head(&format!("{NAME} · Datos, territorio e investigación")),
+        bar = bar(),
+        profile = profile(),
+        experience = experience(),
+        relief = relief(),
+        map = map(),
+        closing = closing(),
         footer = footer(),
     )
 }
@@ -121,9 +251,9 @@ pub fn render() -> String {
 pub fn not_found() -> String {
     format!(
         r#"{head}
-<body>{sky}<div class="shell"><main class="missing"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="mail" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
+<body id="inicio"><div class="fondo"><div class="hoja">{bar}<main class="falta"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="pildora" href="/">Volver al inicio</a></main>{footer}</div></div></body></html>"#,
         head = head("Página no encontrada"),
-        sky = SKY,
+        bar = bar(),
         footer = footer()
     )
 }
@@ -141,8 +271,10 @@ mod tests {
     }
 
     #[test]
-    fn not_found_links_home() {
-        assert!(not_found().contains("href=\"/\""));
+    fn not_found_links_home_and_loads_no_script() {
+        let body = not_found();
+        assert!(body.contains("href=\"/\""));
+        assert!(!body.contains("<script"));
     }
 
     #[test]
@@ -168,9 +300,22 @@ mod tests {
     }
 
     #[test]
-    fn contact_is_a_mail_link_with_envelope() {
+    fn every_section_in_the_bar_exists() {
         let body = render();
-        assert!(body.contains("class=\"mail\" href=\"/correo\""));
-        assert!(body.contains("Enviar un correo"));
+        for id in ["inicio", "acerca", "experiencia", "relieve", "mapa"] {
+            assert!(body.contains(&format!("href=\"#{id}\"")), "enlace a #{id}");
+            assert!(body.contains(&format!("id=\"{id}\"")), "ancla #{id}");
+        }
+    }
+
+    #[test]
+    fn external_links_are_safe() {
+        let body = render();
+        for chunk in body.split("<a ").skip(1) {
+            let tag = chunk.split('>').next().unwrap_or("");
+            if tag.contains("target=\"_blank\"") {
+                assert!(tag.contains("noopener"), "falta noopener en: {tag}");
+            }
+        }
     }
 }

@@ -1,19 +1,65 @@
 //! Contenido editable del sitio. Cambia los textos aquí; la plantilla los escapa.
+//!
+//! BORRADOR: la presentación, el rol y las tres líneas de experiencia se redactaron a partir de lo
+//! que pediste (análisis de datos, riesgo territorial, investigación). Corrígelos antes de publicar.
 
 pub struct Social {
     pub name: &'static str,
-    /// Identificador para el color de marca en CSS (`data-red`).
+    /// Identificador estable de la red (útil para estilos y pruebas).
     pub slug: &'static str,
     pub url: &'static str,
     /// Contenido SVG propio (constante, no proviene de usuarios).
     pub icon: &'static str,
 }
 
+/// Una línea de trabajo mostrada en «Experiencia».
+pub struct Work {
+    pub title: &'static str,
+    pub line: &'static str,
+    pub tags: &'static str,
+    /// Contenido SVG propio (constante), dibujado en una rejilla de 24 px con trazo de 1,6.
+    pub icon: &'static str,
+}
+
 pub const NAME: &str = "Jhan Castrellón";
-/// Usuario común a todas las redes; se muestra bajo el nombre.
+/// Usuario común a todas las redes; solo se usa en los metadatos.
 pub const HANDLE: &str = "@jhancastrellon";
 /// Solo se usa en la redirección de `/correo`; nunca se imprime en el HTML.
 pub const EMAIL: &str = "contacto@jhancastrellon.com";
+
+pub const ROLE: &str = "Análisis de datos, riesgo territorial e investigación";
+pub const PLACE: &str = "Colombia";
+
+/// Presentación: una frase por línea.
+pub const INTRO: [&str; 3] = [
+    "Hola, soy Jhan.",
+    "Analizo datos para entender cómo se distribuye el riesgo en el territorio.",
+    "Me interesa lo que el relieve, los ríos y las personas dejan escrito en el mapa.",
+];
+
+/// Frase de cierre.
+pub const LOVE: &str = "Cada día más enamorado de Colombia y sus paisajes.";
+
+pub const WORK: [Work; 3] = [
+    Work {
+        title: "Análisis de datos",
+        line: "Limpio, cruzo y modelo datos para que cada cifra se pueda rastrear hasta su fuente.",
+        tags: "Datos · Estadística · Visualización",
+        icon: r#"<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>"#,
+    },
+    Work {
+        title: "Riesgo territorial",
+        line: "Leo el territorio, con su relieve, sus cuencas y su población, para ubicar dónde se concentra el riesgo y por qué.",
+        tags: "Amenaza · Vulnerabilidad · Cartografía",
+        icon: r#"<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.2v.1"/>"#,
+    },
+    Work {
+        title: "Investigación",
+        line: "Formulo preguntas, reviso fuentes abiertas y documento el método para que otros repitan el resultado.",
+        tags: "Método · Fuentes abiertas · Reproducibilidad",
+        icon: r#"<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>"#,
+    },
+];
 
 /// Orden fijo: X, Instagram, Facebook, Threads.
 pub const SOCIAL: [Social; 4] = [
