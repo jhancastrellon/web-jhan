@@ -49,19 +49,19 @@ pub const WORK: [Work; 3] = [
         title: "Análisis de datos",
         line: "Limpio, cruzo y modelo datos para que cada cifra se pueda rastrear hasta su fuente.",
         tags: "Datos · Estadística · Visualización",
-        icon: r#"<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>"#,
+        icon: r#"<path d="M4 4v16h16"/><path class="ac" d="M8 15.5l3.6-4.2 3 2.4L20 8"/><circle class="ac pt" cx="20" cy="8" r="1.3"/>"#,
     },
     Work {
         title: "Riesgo territorial",
         line: "Leo el territorio, con su relieve, sus cuencas y su población, para ubicar dónde se concentra el riesgo y por qué.",
         tags: "Amenaza · Vulnerabilidad · Cartografía",
-        icon: r#"<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.2v.1"/>"#,
+        icon: r#"<path d="M12 3.2a4.8 4.8 0 0 1 4.8 4.8c0 3.5-4.8 7.6-4.8 7.6S7.2 11.5 7.2 8A4.8 4.8 0 0 1 12 3.2Z"/><circle cx="12" cy="8" r="1.7"/><path class="ac" d="M4 18.4c2.3-1.2 5-1.8 8-1.8s5.7.6 8 1.8M7.4 21c1.4-.5 3-.8 4.6-.8s3.2.3 4.6.8"/>"#,
     },
     Work {
         title: "Investigación",
         line: "Formulo preguntas, reviso fuentes abiertas y documento el método para que otros repitan el resultado.",
         tags: "Método · Fuentes abiertas · Reproducibilidad",
-        icon: r#"<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>"#,
+        icon: r#"<circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 5 5"/><path class="ac" d="M8.2 10.5h4.6M10.5 8.2v4.6"/>"#,
     },
 ];
 

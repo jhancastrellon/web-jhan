@@ -48,7 +48,7 @@ fn head(title: &str) -> String {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=29">
+<link rel="stylesheet" href="/styles.css?v=30">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
@@ -59,10 +59,9 @@ fn head(title: &str) -> String {
 
 /// Flecha de salida compartida por los enlaces externos.
 const GO: &str = r#"<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>"#;
-/// Marca: tres picos en una línea.
 /// Logo: cóndor andino planeando, visto de frente con las plumas primarias separadas.
 const MARK: &str = r#"<svg viewBox="0 0 48 20" aria-hidden="true"><path d="M24 1.2C25.4 1.2 26 2.2 25.8 3.4L26.2 4.8C32 3.4 40 2.2 47.6 3L43.4 5.6 46.4 5.8 41.2 7.4 44.2 8.4 39.2 9.2 41.8 10.6 37 10.6 39 12.2 33.4 11.6 30 12.6 28.4 12.8 27.2 15.6 28 18.6 24 17.2 20 18.6 20.8 15.6 19.6 12.8 18 12.6 14.6 11.6 9 12.2 11 10.6 6.2 10.6 8.8 9.2 3.8 8.4 6.8 7.4 1.6 5.8 4.6 5.6 .4 3C8 2.2 16 3.4 21.8 4.8L22.2 3.4C22 2.2 22.6 1.2 24 1.2Z"/></svg>"#;
-const PIN: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>"#;
+const PIN: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s-6.3-5.4-6.3-10.6a6.3 6.3 0 0 1 12.6 0c0 5.2-6.3 10.6-6.3 10.6Z"/><circle cx="12" cy="10.4" r="2.2"/></svg>"#;
 const OPEN_TAB: &str = r#"<span class="oculto"> (se abre en una pestaña nueva)</span>"#;
 
 fn bar() -> String {
@@ -213,8 +212,8 @@ fn footer() -> String {
   <p class="derechos">© Todos los derechos reservados. <svg class="bandera" width="18" height="12" viewBox="0 0 18 12" role="img" aria-label="Colombia"><clipPath id="bandera-co"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#bandera-co)"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></g></svg></p>
   <p class="creditos">Relieve calculado a partir de <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">Terrain Tiles</a>{OPEN_TAB} de AWS Open Data.</p>
   <div class="pie-acciones">
-    <label class="tema" title="Cambiar tema"><input id="tema" type="checkbox" class="oculto"><svg class="tema-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="tema-luna"><rect width="24" height="24" fill="#fff"/><circle class="tema-corte" cx="12" cy="12" r="7.5" fill="#000"/></mask><circle class="tema-disco" cx="12" cy="12" r="5" mask="url(#tema-luna)"/><path class="tema-rayos" d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7"/></svg><span class="oculto">Cambiar entre tema claro y oscuro</span></label>
-    <a href="#inicio">Volver arriba</a>
+    <label class="tema" title="Cambiar tema"><input id="tema" type="checkbox" class="oculto"><svg class="tema-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="tema-luna"><rect width="24" height="24" fill="#fff"/><circle class="tema-corte" cx="12" cy="12" r="7.5" fill="#000"/></mask><circle class="tema-disco" cx="12" cy="12" r="4.4" mask="url(#tema-luna)"/><path class="tema-rayos" d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/><path class="tema-estrellas" d="M17.6 4.9v2.6M16.3 6.2h2.6M20.6 8.8v1.6M19.8 9.6h1.6"/></svg><span class="oculto">Cambiar entre tema claro y oscuro</span></label>
+    <a class="arriba" href="#inicio" title="Volver arriba"><svg class="arriba-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.2V5.6M6.2 11.4 12 5.6l5.8 5.8"/></svg><span class="oculto">Volver arriba</span></a>
   </div>
 </footer>"##
     )

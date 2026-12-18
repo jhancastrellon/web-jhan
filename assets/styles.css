@@ -91,16 +91,20 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 @media (prefers-color-scheme: dark) {
   :root:not(:has(#tema:checked)) .cover img, :root:not(:has(#tema:checked)) .sil img { filter: invert(1) brightness(1) contrast(1.2); }
   :root:not(:has(#tema:checked)) .mapa-relieve { filter: brightness(.6) saturate(.85); }
-  :root:not(:has(#tema:checked)) .tema-disco { r: 9; }
+  :root:not(:has(#tema:checked)) .tema-disco { r: 8.4; }
   :root:not(:has(#tema:checked)) .tema-corte { transform: translate(6px, -5px); }
-  :root:not(:has(#tema:checked)) .tema-rayos { opacity: 0; transform: rotate(60deg) scale(.4); }
+  :root:not(:has(#tema:checked)) .tema-rayos { opacity: 0; transform: rotate(70deg) scale(.4); }
+  :root:not(:has(#tema:checked)) .tema-estrellas { opacity: 1; transform: none; }
+  :root:not(:has(#tema:checked)) .tema-ico { rotate: -24deg; }
 }
 @media (prefers-color-scheme: light) {
   :root:has(#tema:checked) .cover img, :root:has(#tema:checked) .sil img { filter: invert(1) brightness(1) contrast(1.2); }
   :root:has(#tema:checked) .mapa-relieve { filter: brightness(.6) saturate(.85); }
-  :root:has(#tema:checked) .tema-disco { r: 9; }
+  :root:has(#tema:checked) .tema-disco { r: 8.4; }
   :root:has(#tema:checked) .tema-corte { transform: translate(6px, -5px); }
-  :root:has(#tema:checked) .tema-rayos { opacity: 0; transform: rotate(60deg) scale(.4); }
+  :root:has(#tema:checked) .tema-rayos { opacity: 0; transform: rotate(70deg) scale(.4); }
+  :root:has(#tema:checked) .tema-estrellas { opacity: 1; transform: none; }
+  :root:has(#tema:checked) .tema-ico { rotate: -24deg; }
 }
 
 /* Perfil */
@@ -112,7 +116,7 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 .nombre { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; }
 .rol { margin-top: 6px; font-size: 15px; font-weight: 500; text-wrap: balance; }
 .lugar { margin-top: 6px; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
-.lugar svg { inline-size: 15px; block-size: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lugar svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .intro { margin-top: 28px; max-inline-size: 62ch; font-size: 17px; line-height: 1.75; }
 .acciones { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
 
@@ -122,18 +126,26 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
   text-decoration: none; font-weight: 500; font-size: 14.5px;
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .15s var(--ease);
 }
-.pildora .go { inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s var(--ease); }
+.pildora .go { inline-size: 15px; block-size: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s var(--ease); }
 @media (hover: hover) {
   .pildora:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .pildora:hover .go { translate: 2px -2px; }
 }
 .pildora:active { scale: .98; }
 
-.redes { display: flex; gap: 2px; }
-.red { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 999px; color: var(--muted); transition: color .2s var(--ease), background-color .2s var(--ease); }
-.red svg { inline-size: 19px; block-size: 19px; fill: currentColor; }
-@media (hover: hover) { .red:hover { color: var(--ink); background: var(--ficha); } }
-.red:active { color: var(--ink); }
+/* Botones circulares (redes, tema, volver arriba): mismo diámetro, filete fino y un leve relieve */
+.redes { display: flex; gap: 8px; }
+.red, .tema, .arriba {
+  position: relative; display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); text-decoration: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent), 0 1px 2px rgb(0 0 0 / .05);
+  transition: color .25s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease), translate .3s var(--ease);
+}
+.red svg { inline-size: 18px; block-size: 18px; fill: currentColor; }
+@media (hover: hover) {
+  .red:hover, .tema:hover, .arriba:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 34%, transparent); background: var(--ficha); translate: 0 -1px; box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent), 0 6px 16px rgb(0 0 0 / .09); }
+}
+.red:active, .tema:active, .arriba:active { translate: 0 0; box-shadow: inset 0 1px 2px rgb(0 0 0 / .08); }
 
 /* Secciones */
 .sec { padding: 0 var(--pad); margin-top: 56px; scroll-margin-top: calc(var(--nav) + 8px); }
@@ -145,8 +157,15 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 /* Experiencia */
 .filas { border-bottom: 1px solid var(--line); }
 .fila { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
-.ficha { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--line); border-radius: var(--r-ficha); background: var(--ficha); }
-.ficha svg { inline-size: 22px; block-size: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ficha {
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(150deg, var(--paper), var(--ficha));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent), 0 1px 2px rgb(0 0 0 / .05);
+}
+/* Íconos en dos tonos: trazo de tinta y un detalle en el acento (.ac) */
+.ficha svg { inline-size: 24px; block-size: 24px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ficha .ac { stroke: var(--accent); }
+.ficha .pt { fill: var(--accent); }
 .fila h3 { font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
 .fila p { margin-top: 3px; max-inline-size: 62ch; color: var(--muted); font-size: 14.5px; }
 .fila .etq { margin-top: 8px; color: var(--accent); font-size: 13px; font-weight: 500; }
@@ -218,14 +237,26 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 .pie .creditos { flex-basis: 100%; order: 3; }
 .pie-acciones { display: flex; align-items: center; gap: 18px; }
 
-/* Botón de tema: el sol se vuelve luna (un disco que crece y un círculo que lo recorta) y los rayos giran y se pliegan */
-.tema { position: relative; display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; transition: background-color .3s var(--ease), border-color .3s var(--ease), color .5s var(--ease); }
-.tema:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (hover: hover) { .tema:hover { border-color: color-mix(in srgb, var(--ink) 34%, transparent); background: var(--ficha); } }
-.tema-ico { inline-size: 22px; block-size: 22px; overflow: visible; }
-.tema-disco { fill: currentColor; r: 5; transition: r .6s var(--ease); }
+/* Botón de tema: el sol se vuelve luna (un disco que crece y un círculo que lo recorta) y los rayos giran y se pliegan.
+   Al pasar a luna aparecen dos destellos en el hueco de la media luna y todo el ícono gira un poco. */
+.tema { color: var(--ink); cursor: pointer; }
+.tema:has(input:focus-visible), .arriba:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tema-ico { inline-size: 22px; block-size: 22px; overflow: visible; transition: rotate .7s var(--ease); }
+.tema-disco { fill: currentColor; r: 4.4; transition: r .6s var(--ease); }
 .tema-corte { transform: translate(14px, -14px); transition: transform .6s var(--ease); }
-.tema-rayos { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transform-origin: 12px 12px; transition: transform .6s var(--ease), opacity .35s var(--ease); }
+.tema-rayos { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transform-origin: 12px 12px; transition: transform .6s var(--ease), opacity .35s var(--ease); }
+.tema-estrellas { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transform: scale(.3) rotate(-40deg); transform-origin: 18px 7px; transition: opacity .4s var(--ease) .15s, transform .7s var(--ease) .1s; }
+
+/* Volver arriba: flecha dentro de un círculo; sube un poco al apuntar */
+.arriba { color: var(--ink); }
+.arriba-ico { inline-size: 19px; block-size: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s var(--ease); }
+@media (hover: hover) { .arriba:hover .arriba-ico { translate: 0 -2px; } }
+
+/* Disclosure de la lista de departamentos: un chevrón dibujado con bordes, sin imágenes */
+.lista-deptos summary { display: inline-flex; align-items: center; gap: 10px; list-style: none; }
+.lista-deptos summary::-webkit-details-marker { display: none; }
+.lista-deptos summary::before { content: ""; inline-size: 7px; block-size: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; rotate: -45deg; translate: -1px 0; transition: rotate .3s var(--ease), translate .3s var(--ease); }
+.lista-deptos[open] summary::before { rotate: 45deg; translate: 0 -2px; }
 
 /* El color de la hoja se funde en lugar de saltar */
 body, .hoja, .barra, .ficha, .avatar, .pildora, .campo select, .campo input, .mapa-tip { transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease); }
@@ -248,7 +279,7 @@ body, .hoja, .barra, .ficha, .avatar, .pildora, .campo select, .campo input, .ma
 
 /* Adaptaciones */
 @media (prefers-reduced-motion: reduce) {
-  body, .hoja, .barra, .ficha, .avatar, .pildora, .tema, .tema-disco, .tema-corte, .tema-rayos, .cover img, .sil img, .mapa-relieve, .marca svg { transition: none; }
+  body, .hoja, .barra, .ficha, .avatar, .pildora, .red, .tema, .arriba, .arriba-ico, .tema-ico, .tema-disco, .tema-corte, .tema-rayos, .tema-estrellas, .lista-deptos summary::before, .cover img, .sil img, .mapa-relieve, .marca svg { transition: none; }
 }
 @media (prefers-contrast: more) { :root { --muted: light-dark(#3f3f3a, #c9c9c3); --line: light-dark(#8a8a84, #6a6a64); } }
 @media (forced-colors: active) {
