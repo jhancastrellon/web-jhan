@@ -1,7 +1,7 @@
 /* Portafolio en una columna, en la línea de vishalkaithoju.com: hoja de 880 px sobre un fondo cálido,
    tinta casi negra, líneas finas, barra translúcida y botón en píldora. El acento es un verde de cordillera
-   que tiñe el relieve y marca el mapa. Sigue el modo claro u oscuro del sistema; no hay botón de tema.
-   La CSP no admite estilos en línea: todo vive aquí. */
+   que tiñe el relieve y marca el mapa. Sigue el modo claro u oscuro del sistema; el botón del pie lo invierte
+   sin JavaScript (casilla + :has). La CSP no admite estilos en línea: todo vive aquí. */
 :root {
   color-scheme: light dark;
 
@@ -13,9 +13,8 @@
   --line: light-dark(#e2e2de, #262623);
   --ficha: light-dark(#fafaf8, #141413);
   --accent: light-dark(#1d5c47, #6fd0a8);
-  --mapa-fill: light-dark(#e3e9e5, #26312b);
-  --mapa-edge: light-dark(#fff, #0c0c0b);
-  --mapa-line: light-dark(#7d8a83, #7f9188);
+  --mapa-edge: light-dark(rgb(255 255 255 / .62), rgb(0 0 0 / .32));
+  --mapa-line: light-dark(rgb(28 44 36 / .78), rgb(232 243 237 / .8));
 
   /* Medidas */
   --nav: 68px;
@@ -27,6 +26,10 @@
   --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
+
+/* Botón de tema: la casilla del pie invierte el modo del sistema */
+@media (prefers-color-scheme: light) { :root:has(#tema:checked) { color-scheme: dark; } }
+@media (prefers-color-scheme: dark) { :root:has(#tema:checked) { color-scheme: light; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent; }
@@ -80,9 +83,25 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
   content: ""; position: absolute; inset: 0; background: var(--accent); mix-blend-mode: color; pointer-events: none;
   -webkit-mask: url(/relieve-colombia.png) center / contain no-repeat; mask: url(/relieve-colombia.png) center / contain no-repeat;
 }
-/* El relieve llega en grises claros; el contraste lo lleva a un verde profundo al teñirlo */
-.cover img, .sil img { filter: brightness(.7) contrast(1.4); }
-@media (prefers-color-scheme: dark) { .cover img, .sil img { filter: invert(1) contrast(1.2); } }
+/* El relieve llega en grises claros; el contraste lo lleva a un verde profundo al teñirlo.
+   Las dos listas de filtros usan las mismas funciones para que el cambio de tema se anime. */
+.cover img, .sil img { filter: invert(0) brightness(.7) contrast(1.4); transition: filter .6s var(--ease); }
+.mapa-relieve { filter: brightness(1) saturate(1); transition: filter .6s var(--ease); pointer-events: none; }
+/* Modo oscuro efectivo: el del sistema sin invertir, o el claro del sistema invertido con el botón */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(#tema:checked)) .cover img, :root:not(:has(#tema:checked)) .sil img { filter: invert(1) brightness(1) contrast(1.2); }
+  :root:not(:has(#tema:checked)) .mapa-relieve { filter: brightness(.6) saturate(.85); }
+  :root:not(:has(#tema:checked)) .tema-disco { r: 9; }
+  :root:not(:has(#tema:checked)) .tema-corte { transform: translate(6px, -5px); }
+  :root:not(:has(#tema:checked)) .tema-rayos { opacity: 0; transform: rotate(60deg) scale(.4); }
+}
+@media (prefers-color-scheme: light) {
+  :root:has(#tema:checked) .cover img, :root:has(#tema:checked) .sil img { filter: invert(1) brightness(1) contrast(1.2); }
+  :root:has(#tema:checked) .mapa-relieve { filter: brightness(.6) saturate(.85); }
+  :root:has(#tema:checked) .tema-disco { r: 9; }
+  :root:has(#tema:checked) .tema-corte { transform: translate(6px, -5px); }
+  :root:has(#tema:checked) .tema-rayos { opacity: 0; transform: rotate(60deg) scale(.4); }
+}
 
 /* Perfil */
 .perfil { padding: 20px var(--pad) 0; }
@@ -169,14 +188,19 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 .mapa-tip span { font-size: 12.5px; opacity: .72; }
 .mapa-svg { inline-size: 100%; block-size: 100%; overflow: hidden; }
 .depto, .muni { vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill .18s var(--ease), opacity .3s var(--ease); }
-.depto { fill: var(--mapa-fill); stroke: var(--mapa-edge); stroke-width: 1; }
-.depto:hover { fill: var(--accent); }
-.muni { fill: var(--mapa-fill); stroke: var(--mapa-edge); stroke-width: .5; }
-.muni:hover { fill: var(--accent); }
+/* Los trazos van sobre el relieve de color (imagen del SVG): el relleno es transparente y solo se tiñe al apuntar */
+.depto { fill: transparent; stroke: var(--mapa-edge); stroke-width: 1; }
+.depto:hover { fill: color-mix(in srgb, var(--accent) 42%, transparent); }
+.muni { fill: transparent; stroke: var(--mapa-edge); stroke-width: .5; }
+.muni:hover { fill: color-mix(in srgb, var(--accent) 42%, transparent); }
 .con-munis .depto { fill: none; stroke: var(--mapa-line); pointer-events: none; }
-.sel .muni:not(.on) { opacity: .26; }
-.muni.on { fill: color-mix(in srgb, var(--accent) 24%, var(--mapa-fill)); }
-.muni.on:hover, .muni.foco { fill: var(--accent); }
+.sel .muni:not(.on) { fill: color-mix(in srgb, var(--paper) 76%, transparent); }
+.muni.on:hover { fill: color-mix(in srgb, var(--accent) 42%, transparent); }
+.muni.foco { fill: color-mix(in srgb, var(--accent) 55%, transparent); stroke: var(--accent); stroke-width: 1.6; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px auto 0; max-inline-size: 640px; color: var(--muted); font-size: 12.5px; }
+.leyenda li { display: inline-flex; align-items: center; gap: 7px; }
+.leyenda i { inline-size: 14px; block-size: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
+.alt-a { background: #cbe0a0; } .alt-b { background: #efe09b; } .alt-c { background: #dfae7c; } .alt-d { background: #bb8470; } .alt-e { background: #d8d6d6; }
 .lista-deptos { margin-top: 20px; }
 .lista-deptos summary { cursor: pointer; font-size: 14px; font-weight: 500; }
 .lista-deptos ul { columns: 2 210px; gap: 24px; margin-top: 12px; color: var(--muted); font-size: 14px; }
@@ -192,6 +216,20 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 /* Pie */
 .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px var(--pad) 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .pie .creditos { flex-basis: 100%; order: 3; }
+.pie-acciones { display: flex; align-items: center; gap: 18px; }
+
+/* Botón de tema: el sol se vuelve luna (un disco que crece y un círculo que lo recorta) y los rayos giran y se pliegan */
+.tema { position: relative; display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; transition: background-color .3s var(--ease), border-color .3s var(--ease), color .5s var(--ease); }
+.tema:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .tema:hover { border-color: color-mix(in srgb, var(--ink) 34%, transparent); background: var(--ficha); } }
+.tema-ico { inline-size: 22px; block-size: 22px; overflow: visible; }
+.tema-disco { fill: currentColor; r: 5; transition: r .6s var(--ease); }
+.tema-corte { transform: translate(14px, -14px); transition: transform .6s var(--ease); }
+.tema-rayos { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transform-origin: 12px 12px; transition: transform .6s var(--ease), opacity .35s var(--ease); }
+
+/* El color de la hoja se funde en lugar de saltar */
+body, .hoja, .barra, .ficha, .avatar, .pildora, .campo select, .campo input, .mapa-tip { transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease); }
+.marca svg { transition: stroke .5s var(--ease); }
 .derechos { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bandera { flex: none; display: block; }
 @media (forced-colors: active) { .bandera { forced-color-adjust: none; } }
@@ -209,6 +247,9 @@ main > .cover { margin-top: calc(var(--nav) * -1); -webkit-mask-image: linear-gr
 }
 
 /* Adaptaciones */
+@media (prefers-reduced-motion: reduce) {
+  body, .hoja, .barra, .ficha, .avatar, .pildora, .tema, .tema-disco, .tema-corte, .tema-rayos, .cover img, .sil img, .mapa-relieve, .marca svg { transition: none; }
+}
 @media (prefers-contrast: more) { :root { --muted: light-dark(#3f3f3a, #c9c9c3); --line: light-dark(#8a8a84, #6a6a64); } }
 @media (forced-colors: active) {
   .sil::after, .cover::after { display: none; }

@@ -6,7 +6,6 @@
 use crate::content::{HANDLE, INTRO, LOVE, NAME, PLACE, ROLE, SOCIAL, WORK};
 use crate::departamentos::{DEPARTAMENTOS, VIEW_H, VIEW_W};
 
-const YEAR: &str = "2026";
 const DESCRIPTION: &str =
     "Jhan Castrellón: análisis de datos, riesgo territorial e investigación. \
 Relieve de las cordilleras y mapa de Colombia con sus departamentos y municipios.";
@@ -49,7 +48,7 @@ fn head(title: &str) -> String {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=25">
+<link rel="stylesheet" href="/styles.css?v=27">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
@@ -181,9 +180,11 @@ fn map() -> String {
     <div class="mapa-lienzo">
       <svg class="mapa-svg" viewBox="0 0 {w} {h}" role="img" aria-labelledby="mapa-t" focusable="false">
         <title id="mapa-t">Mapa de Colombia por departamentos</title>
+        <image class="mapa-relieve" href="/relieve-mapa.png" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="none"/>
         <g class="deptos" fill-rule="evenodd">{paths}</g>
       </svg>
     </div>
+    <ul class="leyenda" aria-label="Altitud del relieve"><li><i class="alt-a"></i>0–500 m</li><li><i class="alt-b"></i>500–1.200 m</li><li><i class="alt-c"></i>1.200–2.300 m</li><li><i class="alt-d"></i>2.300–3.600 m</li><li><i class="alt-e"></i>más de 3.600 m</li></ul>
     <noscript><p class="nota">Con JavaScript activado el mapa añade los 1.122 municipios, zoom por departamento y búsqueda. Sin él se muestran los 33 departamentos.</p></noscript>
     <details class="lista-deptos"><summary>Ver los 33 departamentos</summary><ul>{names}</ul></details>
     <figcaption>Límites administrativos: DANE (marco geoestadístico 2020), publicados por <a href="https://www.geoboundaries.org" rel="noopener noreferrer" target="_blank">geoBoundaries</a>{OPEN_TAB} con licencia CC BY 4.0. Simplificados para la web.</figcaption>
@@ -208,11 +209,13 @@ fn closing() -> String {
 fn footer() -> String {
     format!(
         r##"<footer class="pie">
-  <p class="derechos">© {YEAR} {name}. Todos los derechos reservados. <svg class="bandera" width="18" height="12" viewBox="0 0 18 12" role="img" aria-label="Colombia"><clipPath id="bandera-co"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#bandera-co)"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></g></svg></p>
+  <p class="derechos">© Todos los derechos reservados. <svg class="bandera" width="18" height="12" viewBox="0 0 18 12" role="img" aria-label="Colombia"><clipPath id="bandera-co"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#bandera-co)"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></g></svg></p>
   <p class="creditos">Relieve calculado a partir de <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">Terrain Tiles</a>{OPEN_TAB} de AWS Open Data.</p>
-  <a href="#inicio">Volver arriba</a>
-</footer>"##,
-        name = esc(NAME)
+  <div class="pie-acciones">
+    <label class="tema" title="Cambiar tema"><input id="tema" type="checkbox" class="oculto"><svg class="tema-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="tema-luna"><rect width="24" height="24" fill="#fff"/><circle class="tema-corte" cx="12" cy="12" r="7.5" fill="#000"/></mask><circle class="tema-disco" cx="12" cy="12" r="5" mask="url(#tema-luna)"/><path class="tema-rayos" d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7"/></svg><span class="oculto">Cambiar entre tema claro y oscuro</span></label>
+    <a href="#inicio">Volver arriba</a>
+  </div>
+</footer>"##
     )
 }
 

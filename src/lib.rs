@@ -33,6 +33,7 @@ const MUNICIPIOS: &str = include_str!("../assets/municipios.json");
 const FAVICON: &str = include_str!("../assets/favicon.svg");
 const RELIEVE_PORTADA: &[u8] = include_bytes!("../assets/relieve-portada.png");
 const RELIEVE_COLOMBIA: &[u8] = include_bytes!("../assets/relieve-colombia.png");
+const RELIEVE_MAPA: &[u8] = include_bytes!("../assets/relieve-mapa.png");
 const PERFIL: &[u8] = include_bytes!("../assets/perfil.jpg");
 const ROBOTS: &str = "User-agent: *\nDisallow: /correo\n";
 
@@ -88,6 +89,7 @@ pub fn route(method: &str, path: &str) -> Reply {
         ),
         "/relieve-portada.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_PORTADA),
         "/relieve-colombia.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_COLOMBIA),
+        "/relieve-mapa.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_MAPA),
         "/perfil.jpg" => reply(200, "image/jpeg", LONG_CACHE, PERFIL),
         "/favicon.svg" => reply(200, "image/svg+xml", LONG_CACHE, FAVICON),
         "/robots.txt" => reply(200, TEXT, LONG_CACHE, ROBOTS),
@@ -250,7 +252,11 @@ mod tests {
         let foto = route("GET", "/perfil.jpg");
         assert_eq!(foto.content_type, "image/jpeg");
         assert_eq!(&foto.body[..3], &[0xff, 0xd8, 0xff]);
-        for p in ["/relieve-portada.png", "/relieve-colombia.png"] {
+        for p in [
+            "/relieve-portada.png",
+            "/relieve-colombia.png",
+            "/relieve-mapa.png",
+        ] {
             let r = route("GET", p);
             assert_eq!(r.content_type, "image/png");
             assert_eq!(
