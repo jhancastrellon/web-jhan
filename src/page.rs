@@ -11,7 +11,7 @@ const DESCRIPTION: &str =
 Relieve sombreado de las tres cordilleras y la Sierra Nevada de Santa Marta.";
 
 /// Versión de la hoja de estilos: súbela al cambiar `assets/styles.css` para saltar la caché.
-const CSS_V: u32 = 32;
+const CSS_V: u32 = 33;
 
 /// Escapa los caracteres con significado en HTML.
 pub fn esc(s: &str) -> String {
@@ -29,7 +29,12 @@ pub fn esc(s: &str) -> String {
         })
 }
 
-fn head(title: &str) -> String {
+fn head(title: &str, mapa: bool) -> String {
+    let mapa_css = if mapa {
+        "<link rel=\"stylesheet\" href=\"/mapa/maplibre-gl.css?v=6.23.1\">\n"
+    } else {
+        ""
+    };
     format!(
         r##"<!doctype html>
 <html lang="es">
@@ -50,7 +55,7 @@ fn head(title: &str) -> String {
 <meta name="theme-color" content="#0b0c0b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fuentes/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v={CSS_V}">
+{mapa_css}<link rel="stylesheet" href="/styles.css?v={CSS_V}">
 </head>"##,
         title = esc(title),
         desc = esc(DESCRIPTION),
@@ -148,7 +153,6 @@ fn map() -> String {
       </svg>
     </div>
     <noscript><p class="nota">Con JavaScript activado el mapa añade los municipios, el acercamiento por departamento y la búsqueda.</p></noscript>
-    <figcaption>Los 33 incluyen a Bogotá, Distrito Capital; las unidades municipales cuentan las áreas no municipalizadas. Límites: DANE (marco geoestadístico 2020), publicados por <a href="https://www.geoboundaries.org" rel="noopener noreferrer" target="_blank">geoBoundaries</a>{OPEN_TAB} con licencia CC BY 4.0, simplificados para la web.</figcaption>
   </figure>
 </section>"##,
         w = VIEW_W,
@@ -170,7 +174,7 @@ fn footer() -> String {
     <a class="arriba" href="#inicio" title="Volver arriba"><svg class="arriba-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.2V5.6M6.2 11.4 12 5.6l5.8 5.8"/></svg><span class="oculto">Volver arriba</span></a>
   </div>
   </div>
-  <p class="creditos">Relieve calculado a partir de <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">Terrain Tiles</a>{OPEN_TAB} de AWS Open Data. Tipografía <a href="/fuentes/OFL.txt">Google Sans Flex</a>, con licencia SIL Open Font License 1.1.</p>
+  <p class="creditos"><a href="/privacidad">Aviso de privacidad</a></p>
 </footer>"##,
         socials = socials(),
     )
@@ -189,13 +193,73 @@ pub fn render() -> String {
 </main>
 {footer}
 </div>
-<script src="/mapa.js?v=6" defer></script>
+<script src="/mapa.js?v=7" defer></script>
 </body>
 </html>"#,
-        head = head(NAME),
+        head = head(NAME, true),
         bar = bar(),
         profile = profile(),
         map = map(),
+        footer = footer(),
+    )
+}
+
+/// Aviso de privacidad: qué recoge el sitio, qué servicios de terceros carga el navegador y de dónde
+/// salen la tipografía, los mapas y el relieve. Todo lo que dice se puede comprobar en el código.
+pub fn privacy() -> String {
+    format!(
+        r##"{head}
+<body id="inicio">
+<div class="hoja">
+{bar}
+<main class="aviso" id="acerca">
+  <h1>Aviso de privacidad</h1>
+  <p class="aviso-fecha">Actualizado el 23 de diciembre de 2026.</p>
+
+  <section aria-labelledby="av-datos">
+    <h2 id="av-datos">Datos de quien visita</h2>
+    <p>Este sitio no usa cookies, no tiene analítica ni formularios y no guarda datos de quien lo visita. El botón de tema cambia la apariencia solo en la página abierta y no recuerda la elección. El ícono del correo abre el programa de correo del visitante; el sitio no recibe ni almacena nada de ese mensaje.</p>
+    <p>El sitio se sirve desde Cloudflare Workers. Como cualquier servidor web, Cloudflare procesa datos técnicos de cada conexión, como la dirección IP, según su propia política de privacidad.</p>
+  </section>
+
+  <section aria-labelledby="av-terceros">
+    <h2 id="av-terceros">Servicios de terceros que carga el navegador</h2>
+    <p>Solo el mapa de «Te presento mi país» pide datos a otros servidores, directamente desde el navegador del visitante. Cada uno recibe la dirección IP y el dominio de este sitio, no la página completa:</p>
+    <ul>
+      <li><a href="https://openfreemap.org" rel="noopener noreferrer" target="_blank">OpenFreeMap</a>{OPEN_TAB} (tiles.openfreemap.org): teselas vectoriales del mapa base y tipografía Noto Sans de las etiquetas. Los datos del mapa base son de <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a>{OPEN_TAB}, © colaboradores de OpenStreetMap, con licencia ODbL.</li>
+      <li><a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">Terrain Tiles</a>{OPEN_TAB} de AWS Open Data (s3.amazonaws.com): modelo de elevación con el que el navegador sombrea el relieve del mapa.</li>
+      <li><a href="https://cloudless.eox.at" rel="noopener noreferrer" target="_blank">EOxCloudless</a>{OPEN_TAB} (tiles.maps.eox.at): imagen satelital, solo si se elige la capa «Satélite». EOxCloudless, de EOX IT Services GmbH, contiene datos modificados de Copernicus Sentinel 2022 y se usa con la licencia CC BY-NC-SA 4.0 para uso no comercial.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="av-mapa">
+    <h2 id="av-mapa">El mapa</h2>
+    <p>El visor es <a href="https://maplibre.org" rel="noopener noreferrer" target="_blank">MapLibre GL JS</a>{OPEN_TAB} 6.23.1, con licencia BSD de tres cláusulas, servido desde este mismo sitio. Encima del mapa base van los límites de los departamentos y municipios del DANE (marco geoestadístico 2020), publicados por <a href="https://www.geoboundaries.org" rel="noopener noreferrer" target="_blank">geoBoundaries</a>{OPEN_TAB} con licencia CC BY 4.0 y simplificados para la web. Los 33 departamentos incluyen a Bogotá, Distrito Capital, y las 1.122 unidades municipales cuentan las áreas no municipalizadas. Los límites se proyectan en Web Mercator y se dejan de dibujar al acercarse a las calles, donde la simplificación ya no es precisa.</p>
+  </section>
+
+  <section aria-labelledby="av-relieve">
+    <h2 id="av-relieve">El relieve</h2>
+    <p>El relieve de la portada y del pie es un sombreado calculado con las teselas Terrarium de nivel de zoom 7 de Terrain Tiles, con luz del noroeste a 38° de altura y una exageración vertical de 2,6. En el mapa interactivo, MapLibre calcula el sombreado en el navegador a partir de las mismas teselas.</p>
+  </section>
+
+  <section aria-labelledby="av-tipo">
+    <h2 id="av-tipo">Tipografía</h2>
+    <p>El texto usa Google Sans Flex, servida desde este sitio y no desde Google Fonts, con la <a href="/fuentes/OFL.txt">licencia SIL Open Font License 1.1</a>.</p>
+  </section>
+
+  <section aria-labelledby="av-contacto">
+    <h2 id="av-contacto">Contacto</h2>
+    <p>Para cualquier pregunta sobre este aviso, el ícono del correo en la página principal abre un mensaje nuevo. <a href="/correo">Escribir un correo</a>.</p>
+  </section>
+
+  <p><a class="volver-inicio" href="/">Volver al inicio</a></p>
+</main>
+{footer}
+</div>
+</body>
+</html>"##,
+        head = head(&format!("Aviso de privacidad · {NAME}"), false),
+        bar = bar(),
         footer = footer(),
     )
 }
@@ -204,7 +268,7 @@ pub fn not_found() -> String {
     format!(
         r#"{head}
 <body id="inicio"><div class="hoja">{bar}<main class="falta" id="acerca"><h1>No encontramos esta página</h1><p>La dirección no existe o cambió de lugar.</p><a class="pildora" href="/">Volver al inicio</a></main>{footer}</div></body></html>"#,
-        head = head("Página no encontrada"),
+        head = head("Página no encontrada", false),
         bar = bar(),
         footer = footer()
     )

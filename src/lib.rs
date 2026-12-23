@@ -37,6 +37,11 @@ const PERFIL: &[u8] = include_bytes!("../assets/perfil.jpg");
 /// Google Sans Flex (ejes de peso y tamaño óptico), subconjunto latino, SIL Open Font License 1.1.
 const FUENTE: &[u8] = include_bytes!("../assets/fuentes/google-sans-flex.woff2");
 const FUENTE_LICENCIA: &str = include_str!("../assets/fuentes/OFL.txt");
+/// MapLibre GL JS 6.23.1 (licencia BSD de tres cláusulas), sin los comentarios de mapas de fuente.
+const ML_JS: &str = include_str!("../assets/vendor/maplibre/maplibre-gl.mjs");
+const ML_WORKER: &str = include_str!("../assets/vendor/maplibre/maplibre-gl-worker.mjs");
+const ML_CSS: &str = include_str!("../assets/vendor/maplibre/maplibre-gl.css");
+const ML_LICENCIA: &str = include_str!("../assets/vendor/maplibre/LICENSE.txt");
 const ROBOTS: &str = "User-agent: *\nDisallow: /correo\n";
 
 const HTML: &str = "text/html; charset=utf-8";
@@ -46,12 +51,15 @@ const NO_STORE: &str = "no-store";
 const LONG_CACHE: &str = "public, max-age=86400";
 
 /// Cabeceras de seguridad aplicadas a toda respuesta.
-/// Solo el script del mapa, del propio origen; sin `unsafe-inline` ni `unsafe-eval`. Estilos y fuentes también propios.
+/// Scripts, estilos y fuentes solo del propio origen; sin `unsafe-inline` ni `unsafe-eval`.
+/// El mapa pide teselas a OpenFreeMap, Terrain Tiles (AWS) y EOxCloudless; su worker es del propio origen.
 pub const SECURITY_HEADERS: [(&str, &str); 7] = [
     (
         "Content-Security-Policy",
-        "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; \
-         img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; \
+        "default-src 'none'; script-src 'self'; worker-src 'self'; \
+         connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com https://tiles.maps.eox.at; \
+         style-src 'self'; font-src 'self'; img-src 'self' data: blob:; \
+         base-uri 'none'; form-action 'none'; frame-ancestors 'none'; \
          upgrade-insecure-requests",
     ),
     (
@@ -88,6 +96,13 @@ pub fn route(method: &str, path: &str) -> Reply {
             LONG_CACHE,
             MUNICIPIOS,
         ),
+        "/privacidad" => reply(200, HTML, NO_CACHE, page::privacy()),
+        "/mapa/maplibre-gl.mjs" => reply(200, "text/javascript; charset=utf-8", LONG_CACHE, ML_JS),
+        "/mapa/maplibre-gl-worker.mjs" => {
+            reply(200, "text/javascript; charset=utf-8", LONG_CACHE, ML_WORKER)
+        }
+        "/mapa/maplibre-gl.css" => reply(200, "text/css; charset=utf-8", LONG_CACHE, ML_CSS),
+        "/mapa/LICENSE.txt" => reply(200, TEXT, LONG_CACHE, ML_LICENCIA),
         "/fuentes/google-sans-flex.woff2" => reply(200, "font/woff2", LONG_CACHE, FUENTE),
         "/fuentes/OFL.txt" => reply(200, TEXT, LONG_CACHE, FUENTE_LICENCIA),
         "/relieve-portada.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_PORTADA),
@@ -197,7 +212,11 @@ mod tests {
             departamentos::DEPARTAMENTOS.len()
         );
         assert_eq!(departamentos::DEPARTAMENTOS.len(), 33);
-        assert!(body.contains("geoBoundaries"));
+        let aviso = route("GET", "/privacidad").text().to_owned();
+        assert!(aviso.contains("geoBoundaries"));
+        assert!(aviso.contains("MapLibre"));
+        assert!(aviso.contains("OpenStreetMap"));
+        assert!(aviso.contains("EOxCloudless"));
     }
 
     #[test]
@@ -222,11 +241,14 @@ mod tests {
     }
 
     #[test]
-    fn page_credits_the_relief_and_the_font() {
-        let body = route("GET", "/").text().to_owned();
+    fn privacy_notice_credits_the_relief_and_the_font() {
+        let home = route("GET", "/").text().to_owned();
+        assert!(home.contains("href=\"/privacidad\""));
+        let body = route("GET", "/privacidad").text().to_owned();
         assert!(body.contains("Terrain Tiles"));
         assert!(body.contains("Google Sans Flex"));
         assert!(body.contains("href=\"/fuentes/OFL.txt\""));
+        assert!(!body.contains("<script"));
         assert!(route("GET", "/fuentes/OFL.txt")
             .text()
             .contains("SIL Open Font License"));
@@ -265,6 +287,10 @@ mod tests {
         assert_eq!(
             route("GET", "/municipios.json").content_type,
             "application/json; charset=utf-8"
+        );
+        assert_eq!(
+            route("GET", "/mapa/maplibre-gl-worker.mjs").content_type,
+            "text/javascript; charset=utf-8"
         );
         let fuente = route("GET", "/fuentes/google-sans-flex.woff2");
         assert_eq!(fuente.content_type, "font/woff2");
@@ -306,7 +332,8 @@ mod tests {
         let csp = SECURITY_HEADERS[0].1;
         assert!(csp.contains("default-src 'none'"));
         assert!(csp.contains("script-src 'self';"));
-        assert!(csp.contains("connect-src 'self'"));
+        assert!(csp.contains("connect-src 'self' https://tiles.openfreemap.org"));
+        assert!(csp.contains("worker-src 'self'"));
         assert!(csp.contains("font-src 'self'"));
         assert!(!csp.contains("googleapis"));
         assert!(!csp.contains("unsafe-inline"));

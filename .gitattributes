@@ -1,1 +1,3 @@
 build.sh linguist-vendored
+assets/vendor/** linguist-vendored
+assets/municipios.json linguist-generated
