@@ -108,8 +108,8 @@ img, svg { display: block; }
   @keyframes barra-papel { to { opacity: 1; } }
   @keyframes barra-tinta { from { --barra-tinta: #eef0ec; --barra-fondo: #191c1a; } to { --barra-tinta: var(--ink); --barra-fondo: var(--paper); } }
 }
-.marca { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 600; font-size: 16.5px; letter-spacing: -.01em; }
-.condor { inline-size: 58px; block-size: auto; aspect-ratio: 115.2 / 38.6; overflow: visible; }
+.marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--barra-tinta); font-weight: 600; font-size: 16.5px; letter-spacing: -.015em; }
+.condor { inline-size: 76px; block-size: auto; aspect-ratio: 115.2 / 38.6; overflow: visible; }
 .condor-negro { fill: var(--barra-tinta); }
 .condor-blanco { fill: var(--barra-fondo); }
 
@@ -166,15 +166,10 @@ main > .cover { margin-top: calc(var(--nav) * -1); }
 }
 .pildora:active { scale: .98; }
 
-/* Correo: el botón principal, un círculo relleno de tinta con el sobre */
-.correo {
-  display: inline-grid; place-items: center; inline-size: 46px; block-size: 46px; border-radius: 999px;
-  background: var(--ink); color: var(--paper); text-decoration: none;
-  transition: background-color .25s var(--ease), color .25s var(--ease), translate .3s var(--ease), scale .15s var(--ease);
-}
-.correo svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .correo:hover { background: var(--accent); translate: 0 -1px; } }
-.correo:active { scale: .96; }
+/* Contacto: correo y redes en una fila, encima del pie. El sobre usa trazo; las redes, relleno. */
+.contacto { padding: 0 var(--pad); margin-top: clamp(72px, 10vw, 104px); scroll-margin-top: calc(var(--nav) + 12px); }
+.contacto .redes { justify-content: flex-start; }
+.correo svg { fill: none !important; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .redes { display: flex; gap: 8px; }
 .red, .tema, .arriba {
   position: relative; display: inline-grid; place-items: center; inline-size: 42px; block-size: 42px;
@@ -268,7 +263,7 @@ main > .cover { margin-top: calc(var(--nav) * -1); }
 
 /* Pie */
 /* Pie: el mismo relieve carbón de la portada; los textos y botones van encima, en claro */
-.pie { position: relative; isolation: isolate; margin-top: clamp(88px, 12vw, 128px); padding: 150px var(--pad) 34px; overflow: hidden; color: #c9ccc6; font-size: 13.5px; }
+.pie { position: relative; isolation: isolate; margin-top: 8px; padding: 150px var(--pad) 34px; overflow: hidden; color: #c9ccc6; font-size: 13.5px; }
 .cover-pie { position: absolute; inset: 0; z-index: -1; block-size: auto; -webkit-mask-image: linear-gradient(transparent, #000 46%); mask-image: linear-gradient(transparent, #000 46%); }
 .cover-pie img { object-position: 50% 70%; }
 .pie-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; }

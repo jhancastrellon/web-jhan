@@ -96,7 +96,7 @@
 
     let sel = -1;
     let foco = null;
-    const resumen = `${n.format(m.length)} unidades municipales en ${deps.length} departamentos.`;
+    const resumen = ''; // las cifras ya están en la cabecera del mapa
     estado.textContent = resumen;
 
     // Filtros: departamento (lista) y municipio (búsqueda con sugerencias), con íconos propios

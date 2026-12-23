@@ -11,7 +11,7 @@ const DESCRIPTION: &str =
 Relieve sombreado de las tres cordilleras y la Sierra Nevada de Santa Marta.";
 
 /// Versión de la hoja de estilos: súbela al cambiar `assets/styles.css` para saltar la caché.
-const CSS_V: u32 = 31;
+const CSS_V: u32 = 32;
 
 /// Escapa los caracteres con significado en HTML.
 pub fn esc(s: &str) -> String {
@@ -60,7 +60,8 @@ fn head(title: &str) -> String {
 }
 
 /// Sobre de correo: el botón «Escríbeme» es solo este ícono, con su nombre para lectores de pantalla.
-const MAIL: &str = r#"<a class="correo" href="/correo" title="Escríbeme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m4 7.4 8 6 8-6"/></svg><span class="oculto">Escríbeme</span></a>"#;
+/// Va primero en la fila de redes, encima del pie.
+const MAIL_LI: &str = r#"<li><a class="red correo" href="/correo" title="Escríbeme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m4 7.4 8 6 8-6"/></svg><span class="oculto">Escríbeme</span></a></li>"#;
 /// Logo: cóndor andino planeando, visto desde arriba (ver `crate::condor`).
 fn mark() -> String {
     format!(
@@ -77,7 +78,7 @@ fn bar() -> String {
     format!(
         r##"<a class="saltar" href="#acerca">Saltar al contenido</a>
 <header class="barra">
-  <a class="marca" href="#inicio" aria-label="{name}: inicio">{mark}</a>
+  <a class="marca" href="#inicio" aria-label="{name}: inicio">{mark}<span>{name}</span></a>
 </header>"##,
         name = esc(NAME),
         mark = mark(),
@@ -110,14 +111,9 @@ fn profile() -> String {
     </div>
   </div>
   <div class="intro">{intro}</div>
-  <div class="acciones">
-    {MAIL}
-    <ul class="redes" aria-label="Redes sociales">{socials}</ul>
-  </div>
 </section>"##,
         name = esc(NAME),
         place = esc(PLACE),
-        socials = socials(),
     )
 }
 
@@ -162,7 +158,10 @@ fn map() -> String {
 
 fn footer() -> String {
     format!(
-        r##"<footer class="pie">
+        r##"<section class="contacto" id="contacto" aria-label="Contacto y redes">
+  <ul class="redes">{MAIL_LI}{socials}</ul>
+</section>
+<footer class="pie">
   <div class="cover cover-pie" aria-hidden="true"><img src="/relieve-portada.png" alt="" width="1440" height="411" loading="lazy" decoding="async"></div>
   <div class="pie-fila">
   <p class="derechos">© Todos los derechos reservados. <svg class="bandera" width="18" height="12" viewBox="0 0 18 12" role="img" aria-label="Colombia"><clipPath id="bandera-co"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#bandera-co)"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></g></svg></p>
@@ -172,7 +171,8 @@ fn footer() -> String {
   </div>
   </div>
   <p class="creditos">Relieve calculado a partir de <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">Terrain Tiles</a>{OPEN_TAB} de AWS Open Data. Tipografía <a href="/fuentes/OFL.txt">Google Sans Flex</a>, con licencia SIL Open Font License 1.1.</p>
-</footer>"##
+</footer>"##,
+        socials = socials(),
     )
 }
 
@@ -189,7 +189,7 @@ pub fn render() -> String {
 </main>
 {footer}
 </div>
-<script src="/mapa.js?v=5" defer></script>
+<script src="/mapa.js?v=6" defer></script>
 </body>
 </html>"#,
         head = head(NAME),
@@ -230,7 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn tab_title_is_the_name_and_bar_has_only_the_condor() {
+    fn tab_title_is_the_name_and_bar_has_the_condor_and_name() {
         let body = render();
         assert!(body.contains("<title>Jhan Castrellón</title>"));
         let bar = body
@@ -241,7 +241,33 @@ mod tests {
             .next()
             .unwrap();
         assert!(bar.contains("class=\"condor\""));
-        assert!(!bar.contains("<span"), "la barra solo lleva el cóndor");
+        assert!(bar.contains("<span>Jhan Castrellón</span>"));
+        assert!(!bar.contains("<nav"));
+    }
+
+    #[test]
+    fn mail_and_socials_sit_together_above_the_footer() {
+        let body = render();
+        let fila = body
+            .split("class=\"contacto\"")
+            .nth(1)
+            .unwrap()
+            .split("<footer")
+            .next()
+            .unwrap();
+        assert!(fila.contains("href=\"/correo\""));
+        assert!(fila.find("/correo").unwrap() < fila.find("x.com/jhancastrellon").unwrap());
+        let perfil = body
+            .split("id=\"acerca\"")
+            .nth(1)
+            .unwrap()
+            .split("</section>")
+            .next()
+            .unwrap();
+        assert!(
+            !perfil.contains("class=\"red"),
+            "las redes ya no van en el perfil"
+        );
     }
 
     #[test]
