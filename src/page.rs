@@ -11,7 +11,7 @@ const DESCRIPTION: &str =
 Relieve sombreado de las tres cordilleras y la Sierra Nevada de Santa Marta.";
 
 /// Versión de la hoja de estilos: súbela al cambiar `assets/styles.css` para saltar la caché.
-const CSS_V: u32 = 33;
+const CSS_V: u32 = 34;
 
 /// Escapa los caracteres con significado en HTML.
 pub fn esc(s: &str) -> String {
@@ -193,7 +193,7 @@ pub fn render() -> String {
 </main>
 {footer}
 </div>
-<script src="/mapa.js?v=7" defer></script>
+<script src="/mapa.js?v=8" defer></script>
 </body>
 </html>"#,
         head = head(NAME, true),

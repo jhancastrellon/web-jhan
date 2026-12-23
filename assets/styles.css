@@ -278,6 +278,7 @@ main > .cover { margin-top: calc(var(--nav) * -1); }
 
 /* Lienzo de MapLibre: rectángulo amplio en lugar de la proporción del SVG */
 .mapa-lienzo.con-gl { inline-size: 100%; aspect-ratio: auto; block-size: clamp(420px, 72vh, 680px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--gl-fondo); }
+.con-gl .mapa-svg { position: absolute; inset: 0; margin: auto; inline-size: auto; block-size: 100%; opacity: .35; }
 .con-gl .maplibregl-canvas:focus-visible { outline: 2px solid var(--acero); outline-offset: -2px; }
 .con-gl .maplibregl-ctrl-group { border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .1); overflow: hidden; }
 .con-gl .maplibregl-ctrl-group button { inline-size: 34px; block-size: 34px; }

@@ -144,9 +144,9 @@
           paint: { 'line-color': c['--gl-pais'], 'line-width': 1.2, 'line-dasharray': [3, 2] } },
         { id: 'munis-relleno', type: 'fill', source: 'munis', paint: {
           'fill-color': c['--acero'],
-          'fill-opacity': ['*',
-            ['case', ['boolean', ['feature-state', 'foco'], false], 0.42, ['boolean', ['feature-state', 'hover'], false], 0.3, 0],
-            ['interpolate', ['linear'], ['zoom'], 11, 1, 13, 0.35]],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'],
+            11, ['case', ['boolean', ['feature-state', 'foco'], false], 0.42, ['boolean', ['feature-state', 'hover'], false], 0.3, 0],
+            13, ['case', ['boolean', ['feature-state', 'foco'], false], 0.15, ['boolean', ['feature-state', 'hover'], false], 0.1, 0]],
         } },
         { id: 'munis-linea', type: 'line', source: 'munis', paint: {
           'line-color': c['--gl-muni'], 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.3, 9, 0.8],
@@ -166,7 +166,9 @@
           filter: ['match', ['get', 'class'], ['city', 'town', 'village', 'suburb', 'neighbourhood'], true, false],
           layout: {
             'text-field': nombre, 'text-font': FUENTE, 'text-max-width': 8,
-            'text-size': ['match', ['get', 'class'], 'city', ['interpolate', ['linear'], ['zoom'], 5, 11, 12, 17], 'town', 12.5, 11.5],
+            'text-size': ['interpolate', ['linear'], ['zoom'],
+              5, ['match', ['get', 'class'], 'city', 11, 'town', 10.5, 10],
+              12, ['match', ['get', 'class'], 'city', 17, 'town', 13, 12]],
             'symbol-sort-key': ['match', ['get', 'class'], 'city', 0, 'town', 1, 2],
           },
           paint: { 'text-color': c['--gl-texto'], 'text-halo-color': c['--gl-halo'], 'text-halo-width': 1.5 } },
@@ -187,7 +189,7 @@
   // Capas del mapa base que se ocultan con la imagen satelital (los límites y los nombres quedan)
   const BASE = ['agua', 'rios', 'edificios', 'vias-menores', 'vias-borde', 'vias'];
 
-  const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  const webgl = (() => { try { const cv = document.createElement('canvas'); return !!(cv.getContext('webgl2') || cv.getContext('webgl')); } catch { return false; } })();
   if (!webgl) return;
 
   Promise.all([
@@ -215,8 +217,7 @@
     });
     const PAIS = [[-79.1, -4.3], [-66.8, 12.6]];
 
-    // El SVG estático cede el sitio al lienzo de MapLibre
-    svg.remove();
+    // El SVG estático queda debajo hasta que el mapa carga; si MapLibre falla, vuelve a quedar solo
     lienzo.classList.add('con-gl');
     let c = paleta();
     const mapa = new gl.Map({
@@ -369,7 +370,21 @@
     bMapa.addEventListener('click', () => { if (listo && satelite) verCapa(false); });
     bSat.addEventListener('click', () => { if (listo && !satelite) verCapa(true); });
 
+    let cargado = false;
+    const fallar = () => {
+      if (cargado) return;
+      mapa.remove();
+      lienzo.classList.remove('con-gl');
+      controles.hidden = true;
+      capas.remove();
+      estado.textContent = 'No se pudo cargar el mapa interactivo; se muestran los departamentos.';
+    };
+    mapa.on('error', (e) => { if (!cargado && e && e.error && /style/i.test(String(e.error.message))) fallar(); });
+    const espera = setTimeout(fallar, 20000);
     mapa.on('load', () => {
+      cargado = true;
+      clearTimeout(espera);
+      svg.remove();
       mapa.getSource('deptos').setData({ type: 'FeatureCollection', features: deptos });
       mapa.getSource('munis').setData({ type: 'FeatureCollection', features: munis });
       listo = true;
