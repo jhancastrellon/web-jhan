@@ -77,7 +77,7 @@ fn bar() -> String {
     format!(
         r##"<a class="saltar" href="#acerca">Saltar al contenido</a>
 <header class="barra">
-  <a class="marca" href="#inicio" aria-label="{name}: inicio">{mark}<span>Jhan</span></a>
+  <a class="marca" href="#inicio" aria-label="{name}: inicio">{mark}</a>
 </header>"##,
         name = esc(NAME),
         mark = mark(),
@@ -192,7 +192,7 @@ pub fn render() -> String {
 <script src="/mapa.js?v=5" defer></script>
 </body>
 </html>"#,
-        head = head(&format!("{NAME} · Datos, territorio e investigación")),
+        head = head(NAME),
         bar = bar(),
         profile = profile(),
         map = map(),
@@ -227,6 +227,21 @@ mod tests {
         let body = not_found();
         assert!(body.contains("href=\"/\""));
         assert!(!body.contains("<script"));
+    }
+
+    #[test]
+    fn tab_title_is_the_name_and_bar_has_only_the_condor() {
+        let body = render();
+        assert!(body.contains("<title>Jhan Castrellón</title>"));
+        let bar = body
+            .split("<header class=\"barra\">")
+            .nth(1)
+            .unwrap()
+            .split("</header>")
+            .next()
+            .unwrap();
+        assert!(bar.contains("class=\"condor\""));
+        assert!(!bar.contains("<span"), "la barra solo lleva el cóndor");
     }
 
     #[test]
