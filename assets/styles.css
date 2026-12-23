@@ -122,6 +122,9 @@ img, svg { display: block; }
   .barra::before { opacity: 0; animation: barra-papel linear both; animation-timeline: scroll(root); animation-range: 40px 160px; }
   @keyframes barra-papel { to { opacity: 1; } }
   @keyframes barra-tinta { from { --barra-tinta: #eef0ec; --barra-fondo: #191c1a; } to { --barra-tinta: var(--ink); --barra-fondo: var(--paper); } }
+  /* Páginas sin portada oscura (aviso, 404): la barra va en tinta desde el inicio */
+  body:not(:has(main > .cover)) .barra { animation: none; }
+  body:not(:has(main > .cover)) .barra::before { animation: none; opacity: 1; }
 }
 .marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--barra-tinta); font-weight: 600; font-size: 16.5px; letter-spacing: -.015em; }
 .condor { inline-size: 76px; block-size: auto; aspect-ratio: 115.2 / 38.6; overflow: visible; }

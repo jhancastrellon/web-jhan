@@ -11,7 +11,7 @@ const DESCRIPTION: &str =
 Relieve sombreado de las tres cordilleras y la Sierra Nevada de Santa Marta.";
 
 /// Versión de la hoja de estilos: súbela al cambiar `assets/styles.css` para saltar la caché.
-const CSS_V: u32 = 34;
+const CSS_V: u32 = 35;
 
 /// Escapa los caracteres con significado en HTML.
 pub fn esc(s: &str) -> String {
