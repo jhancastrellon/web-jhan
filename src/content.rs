@@ -1,9 +1,6 @@
 //! Contenido editable del sitio. Cambia los textos aquí; la plantilla los escapa.
 //!
-//! BORRADOR: el rol y las tres líneas de experiencia se redactaron a partir de lo que pediste
-//! (análisis de datos, riesgo territorial, investigación). Corrígelos antes de publicar.
-//! La presentación (INTRO) incluye lo que dijiste de ti: ciberseguridad, privacidad digital,
-//! Administración de Empresas y seguridad electrónica.
+//! La presentación de «Acerca de» (INTRO) va en párrafos; bajo la foto solo se muestran el nombre y el país.
 
 pub struct Social {
     pub name: &'static str,
@@ -14,55 +11,19 @@ pub struct Social {
     pub icon: &'static str,
 }
 
-/// Una línea de trabajo mostrada en «Experiencia».
-pub struct Work {
-    pub title: &'static str,
-    pub line: &'static str,
-    pub tags: &'static str,
-    /// Contenido SVG propio (constante), dibujado en una rejilla de 24 px con trazo de 1,6.
-    pub icon: &'static str,
-}
-
 pub const NAME: &str = "Jhan Castrellón";
 /// Usuario común a todas las redes; solo se usa en los metadatos.
 pub const HANDLE: &str = "@jhancastrellon";
 /// Solo se usa en la redirección de `/correo`; nunca se imprime en el HTML.
 pub const EMAIL: &str = "contacto@jhancastrellon.com";
 
-pub const ROLE: &str = "Análisis de datos, riesgo territorial e investigación";
 pub const PLACE: &str = "Colombia";
 
-/// Presentación: una frase por línea.
-pub const INTRO: [&str; 5] = [
-    "Hola, soy Jhan.",
-    "Analizo datos para entender cómo se distribuye el riesgo en el territorio.",
-    "Me interesan la ciberseguridad y la privacidad digital.",
-    "Estudio Administración de Empresas y tengo amplios conocimientos en seguridad electrónica.",
-    "Me interesa lo que el relieve, los ríos y las personas dejan escrito en el mapa.",
-];
-
-/// Frase de cierre.
-pub const LOVE: &str = "Cada día más enamorado de Colombia y sus paisajes.";
-
-pub const WORK: [Work; 3] = [
-    Work {
-        title: "Análisis de datos",
-        line: "Limpio, cruzo y modelo datos para que cada cifra se pueda rastrear hasta su fuente.",
-        tags: "Datos · Estadística · Visualización",
-        icon: r#"<path d="M4 4v16h16"/><path class="ac" d="M8 15.5l3.6-4.2 3 2.4L20 8"/><circle class="ac pt" cx="20" cy="8" r="1.3"/>"#,
-    },
-    Work {
-        title: "Riesgo territorial",
-        line: "Leo el territorio, con su relieve, sus cuencas y su población, para ubicar dónde se concentra el riesgo y por qué.",
-        tags: "Amenaza · Vulnerabilidad · Cartografía",
-        icon: r#"<path d="M12 3.2a4.8 4.8 0 0 1 4.8 4.8c0 3.5-4.8 7.6-4.8 7.6S7.2 11.5 7.2 8A4.8 4.8 0 0 1 12 3.2Z"/><circle cx="12" cy="8" r="1.7"/><path class="ac" d="M4 18.4c2.3-1.2 5-1.8 8-1.8s5.7.6 8 1.8M7.4 21c1.4-.5 3-.8 4.6-.8s3.2.3 4.6.8"/>"#,
-    },
-    Work {
-        title: "Investigación",
-        line: "Formulo preguntas, reviso fuentes abiertas y documento el método para que otros repitan el resultado.",
-        tags: "Método · Fuentes abiertas · Reproducibilidad",
-        icon: r#"<circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 5 5"/><path class="ac" d="M8.2 10.5h4.6M10.5 8.2v4.6"/>"#,
-    },
+/// Presentación: un párrafo por elemento.
+pub const INTRO: [&str; 3] = [
+    "Bienvenidos. Mi trabajo une la administración de empresas con la seguridad electrónica, la privacidad digital y conocimientos de ciberseguridad.",
+    "Me dedico al análisis inteligente de datos, al riesgo territorial y a la investigación con fuentes abiertas. Cruzo datos y analizo la información para entender dónde se concentra el riesgo y por qué; cada cifra que publico se puede rastrear hasta su fuente.",
+    "También trabajo en monitoreo inteligente: asesoro en riesgos de seguridad y desarrollo herramientas para centrales de operaciones.",
 ];
 
 /// Orden fijo: X, Instagram, Facebook, Threads.

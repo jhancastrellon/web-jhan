@@ -1,29 +1,43 @@
-/* Mapa de Colombia: añade los 1.122 municipios, zoom por departamento y búsqueda al SVG que el servidor
-   ya dibuja con los 33 departamentos. Único JavaScript del sitio. Cumple la CSP: sin estilos en línea,
-   sin eval, solo lee /municipios.json del mismo origen. */
+/* Único JavaScript del sitio. Cumple la CSP: sin eval, solo lee /municipios.json del mismo origen.
+   1. Cambio de tema: una silueta de Colombia crece desde el botón y descubre el tema nuevo (View Transitions).
+      Sin esa API, o con movimiento reducido, la casilla cambia sola, como sin JavaScript.
+   2. Mapa: añade los 1.122 municipios, los filtros y el acercamiento al SVG con los 33 departamentos. */
 (() => {
   'use strict';
+
+  const tema = document.getElementById('tema');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  if (tema && document.startViewTransition) {
+    tema.addEventListener('click', (e) => {
+      if (quieto.matches) return;
+      e.preventDefault();
+      const r = tema.closest('.tema').getBoundingClientRect();
+      const raiz = document.documentElement;
+      raiz.style.setProperty('--vt-x', `${r.left + r.width / 2}px`);
+      raiz.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
+      raiz.classList.add('vt');
+      const t = document.startViewTransition(() => { tema.checked = !tema.checked; });
+      t.finished.finally(() => raiz.classList.remove('vt'));
+    });
+  }
 
   const svg = document.querySelector('.mapa-svg');
   if (!svg) return;
 
   const NS = 'http://www.w3.org/2000/svg';
   const fig = svg.closest('.mapa');
-  const hover = fig.querySelector('.mapa-hover');
   const lienzo = svg.parentElement;
   const estado = fig.querySelector('.mapa-estado');
   const controles = fig.querySelector('.mapa-controles');
   const deptG = svg.querySelector('.deptos');
   const deptPaths = [...deptG.querySelectorAll('.depto')];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = quieto;
   const n = new Intl.NumberFormat('es-CO');
 
   const base = svg.getAttribute('viewBox').split(/\s+/).map(Number);
   const aspect = base[2] / base[3];
   let view = base.slice();
   let raf = 0;
-
-  const HINT = 'Pasa el cursor por un municipio; toca o haz clic para acercarte a su departamento.';
 
   const setView = (v) => svg.setAttribute('viewBox', v.map((x) => x.toFixed(1)).join(' '));
 
@@ -84,25 +98,37 @@
     let foco = null;
     const resumen = `${n.format(m.length)} unidades municipales en ${deps.length} departamentos.`;
     estado.textContent = resumen;
-    hover.textContent = HINT;
 
-    // Controles accesibles por teclado
+    // Filtros: departamento (lista) y municipio (búsqueda con sugerencias), con íconos propios
     const mk = (tag, attrs, text) => {
       const el = document.createElement(tag);
       for (const k in attrs) el.setAttribute(k, attrs[k]);
       if (text) el.textContent = text;
       return el;
     };
-    const campo = (labelText, control) => {
-      const w = mk('label', { class: 'campo' });
-      w.appendChild(mk('span', {}, labelText));
-      w.appendChild(control);
+    const ico = (cls, d) => {
+      const s = document.createElementNS(NS, 'svg');
+      s.setAttribute('viewBox', '0 0 24 24');
+      s.setAttribute('aria-hidden', 'true');
+      s.setAttribute('class', cls);
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      s.appendChild(p);
+      return s;
+    };
+    const filtro = (etiqueta, control, icono, flecha) => {
+      const w = mk('label', { class: 'filtro' });
+      w.appendChild(mk('span', { class: 'filtro-etq' }, etiqueta));
+      const c = mk('span', { class: 'filtro-campo' });
+      c.append(icono, control);
+      if (flecha) c.appendChild(ico('flecha', 'm6 9 6 6 6-6'));
+      w.appendChild(c);
       return w;
     };
     const selDepto = mk('select', { id: 'mapa-depto' });
     selDepto.appendChild(mk('option', { value: '' }, 'Todo el país'));
     deps.forEach((d, i) => selDepto.appendChild(mk('option', { value: String(i) }, d)));
-    const buscar = mk('input', { id: 'mapa-buscar', type: 'search', list: 'mapa-lista', autocomplete: 'off', placeholder: 'Escribe un municipio' });
+    const buscar = mk('input', { id: 'mapa-buscar', type: 'search', list: 'mapa-lista', autocomplete: 'off', spellcheck: 'false', placeholder: 'Escribe un municipio' });
     const lista = mk('datalist', { id: 'mapa-lista' });
     const porTexto = new Map();
     m.forEach(([name, di], i) => {
@@ -110,10 +136,16 @@
       porTexto.set(txt.toLowerCase(), i);
       lista.appendChild(mk('option', { value: txt }));
     });
-    const volver = mk('button', { type: 'button', class: 'volver' }, 'Ver todo el país');
+    const volver = mk('button', { type: 'button', class: 'volver' });
+    volver.append(ico('', 'M4 12a8 8 0 1 0 2.4-5.7M4 4.5v3.8h3.8'), document.createTextNode('Todo el país'));
     volver.hidden = true;
 
-    controles.append(campo('Departamento', selDepto), campo('Buscar municipio', buscar), lista, volver);
+    controles.append(
+      filtro('Departamento', selDepto, ico('ico', 'M3.5 6.5 9 4l6 2.5 5.5-2.5v13L15 19.5 9 17l-5.5 2.5v-13ZM9 4v13M15 6.5v13'), true),
+      filtro('Municipio', buscar, ico('ico', 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM20 20l-4.6-4.6'), false),
+      lista,
+      volver,
+    );
     controles.hidden = false;
 
     function seleccionar(di, muniEl) {
@@ -135,6 +167,7 @@
       }
       selDepto.value = di >= 0 ? String(di) : '';
       volver.hidden = di < 0;
+      if (di < 0) buscar.value = '';
     }
 
     selDepto.addEventListener('change', () => seleccionar(selDepto.value === '' ? -1 : +selDepto.value, null));

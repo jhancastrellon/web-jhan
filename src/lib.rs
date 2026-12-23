@@ -3,8 +3,9 @@
 //! solo el adaptador `edge` depende del runtime de Workers.
 //!
 //! El único JavaScript del sitio es `assets/mapa.js`, que añade zoom, búsqueda y detalle municipal
-//! al mapa de Colombia. La página completa funciona sin él.
+//! al mapa de Colombia. La página completa funciona sin él. La fuente va autoalojada.
 
+pub mod condor;
 pub mod content;
 pub mod departamentos;
 pub mod page;
@@ -32,9 +33,10 @@ const MAP_JS: &str = include_str!("../assets/mapa.js");
 const MUNICIPIOS: &str = include_str!("../assets/municipios.json");
 const FAVICON: &str = include_str!("../assets/favicon.svg");
 const RELIEVE_PORTADA: &[u8] = include_bytes!("../assets/relieve-portada.png");
-const RELIEVE_COLOMBIA: &[u8] = include_bytes!("../assets/relieve-colombia.png");
-const RELIEVE_MAPA: &[u8] = include_bytes!("../assets/relieve-mapa.png");
 const PERFIL: &[u8] = include_bytes!("../assets/perfil.jpg");
+/// Google Sans Flex (ejes de peso y tamaño óptico), subconjunto latino, SIL Open Font License 1.1.
+const FUENTE: &[u8] = include_bytes!("../assets/fuentes/google-sans-flex.woff2");
+const FUENTE_LICENCIA: &str = include_str!("../assets/fuentes/OFL.txt");
 const ROBOTS: &str = "User-agent: *\nDisallow: /correo\n";
 
 const HTML: &str = "text/html; charset=utf-8";
@@ -44,12 +46,11 @@ const NO_STORE: &str = "no-store";
 const LONG_CACHE: &str = "public, max-age=86400";
 
 /// Cabeceras de seguridad aplicadas a toda respuesta.
-/// Solo se permite un script del propio origen; sin `unsafe-inline` ni `unsafe-eval`.
+/// Solo el script del mapa, del propio origen; sin `unsafe-inline` ni `unsafe-eval`. Estilos y fuentes también propios.
 pub const SECURITY_HEADERS: [(&str, &str); 7] = [
     (
         "Content-Security-Policy",
-        "default-src 'none'; script-src 'self'; connect-src 'self'; \
-         style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; \
+        "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; \
          img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; \
          upgrade-insecure-requests",
     ),
@@ -87,14 +88,26 @@ pub fn route(method: &str, path: &str) -> Reply {
             LONG_CACHE,
             MUNICIPIOS,
         ),
+        "/fuentes/google-sans-flex.woff2" => reply(200, "font/woff2", LONG_CACHE, FUENTE),
+        "/fuentes/OFL.txt" => reply(200, TEXT, LONG_CACHE, FUENTE_LICENCIA),
         "/relieve-portada.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_PORTADA),
-        "/relieve-colombia.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_COLOMBIA),
-        "/relieve-mapa.png" => reply(200, "image/png", LONG_CACHE, RELIEVE_MAPA),
         "/perfil.jpg" => reply(200, "image/jpeg", LONG_CACHE, PERFIL),
         "/favicon.svg" => reply(200, "image/svg+xml", LONG_CACHE, FAVICON),
+        "/colombia.svg" => reply(200, "image/svg+xml", LONG_CACHE, silueta()),
         "/robots.txt" => reply(200, TEXT, LONG_CACHE, ROBOTS),
         _ => reply(404, HTML, NO_CACHE, page::not_found()),
     }
+}
+
+/// Silueta de Colombia en un solo color, hecha con los 33 departamentos. La usa la transición del tema
+/// como máscara; el trazo cierra las juntas entre departamentos.
+fn silueta() -> String {
+    let paths: String = departamentos::DEPARTAMENTOS.iter().map(|d| d.d).collect();
+    format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><path d="{paths}" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>"##,
+        w = departamentos::VIEW_W,
+        h = departamentos::VIEW_H,
+    )
 }
 
 fn reply(
@@ -160,20 +173,15 @@ mod tests {
     }
 
     #[test]
-    fn home_has_one_icon_per_network_and_the_love_line() {
+    fn home_has_one_icon_per_network() {
         let r = route("GET", "/");
         let body = r.text();
         assert_eq!(body.matches("class=\"red\"").count(), content::SOCIAL.len());
-        assert!(body.contains("Cada día más enamorado de Colombia y sus paisajes."));
-        for w in &content::WORK {
-            assert!(body.contains(w.title), "falta {}", w.title);
-        }
     }
 
     #[test]
     fn only_the_map_script_is_allowed() {
-        let r = route("GET", "/");
-        let body = r.text();
+        let body = route("GET", "/").text().to_owned();
         assert_eq!(body.matches("<script").count(), 1);
         assert!(body.contains("<script src=\"/mapa.js"));
         assert!(!body.contains(" onclick="));
@@ -183,15 +191,13 @@ mod tests {
 
     #[test]
     fn page_draws_every_department_and_credits_the_data() {
-        let r = route("GET", "/");
-        let body = r.text();
+        let body = route("GET", "/").text().to_owned();
         assert_eq!(
             body.matches("class=\"depto\"").count(),
             departamentos::DEPARTAMENTOS.len()
         );
         assert_eq!(departamentos::DEPARTAMENTOS.len(), 33);
         assert!(body.contains("geoBoundaries"));
-        assert!(body.contains("Terrain Tiles"));
     }
 
     #[test]
@@ -216,12 +222,24 @@ mod tests {
     }
 
     #[test]
+    fn page_credits_the_relief_and_the_font() {
+        let body = route("GET", "/").text().to_owned();
+        assert!(body.contains("Terrain Tiles"));
+        assert!(body.contains("Google Sans Flex"));
+        assert!(body.contains("href=\"/fuentes/OFL.txt\""));
+        assert!(route("GET", "/fuentes/OFL.txt")
+            .text()
+            .contains("SIL Open Font License"));
+    }
+
+    #[test]
     fn email_never_leaves_the_redirect() {
         let paths = [
             "/",
             "/styles.css",
             "/mapa.js",
             "/municipios.json",
+            "/fuentes/OFL.txt",
             "/favicon.svg",
             "/robots.txt",
             "/no-existe",
@@ -248,21 +266,32 @@ mod tests {
             route("GET", "/municipios.json").content_type,
             "application/json; charset=utf-8"
         );
+        let fuente = route("GET", "/fuentes/google-sans-flex.woff2");
+        assert_eq!(fuente.content_type, "font/woff2");
+        assert_eq!(&fuente.body[..4], b"wOF2");
         assert_eq!(route("GET", "/favicon.svg").content_type, "image/svg+xml");
         let foto = route("GET", "/perfil.jpg");
         assert_eq!(foto.content_type, "image/jpeg");
         assert_eq!(&foto.body[..3], &[0xff, 0xd8, 0xff]);
-        for p in [
-            "/relieve-portada.png",
-            "/relieve-colombia.png",
-            "/relieve-mapa.png",
-        ] {
-            let r = route("GET", p);
+        {
+            let r = route("GET", "/relieve-portada.png");
             assert_eq!(r.content_type, "image/png");
             assert_eq!(
                 &r.body[..8],
                 &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]
             );
+        }
+    }
+
+    #[test]
+    fn colombia_mask_is_one_svg_with_every_department() {
+        let r = route("GET", "/colombia.svg");
+        assert_eq!(r.content_type, "image/svg+xml");
+        let body = r.text();
+        assert!(body.starts_with("<svg"));
+        assert_eq!(body.matches("<path").count(), 1);
+        for d in &departamentos::DEPARTAMENTOS {
+            assert!(body.contains(d.d));
         }
     }
 
@@ -278,6 +307,8 @@ mod tests {
         assert!(csp.contains("default-src 'none'"));
         assert!(csp.contains("script-src 'self';"));
         assert!(csp.contains("connect-src 'self'"));
+        assert!(csp.contains("font-src 'self'"));
+        assert!(!csp.contains("googleapis"));
         assert!(!csp.contains("unsafe-inline"));
         assert!(!csp.contains("unsafe-eval"));
         assert!(csp.contains("frame-ancestors 'none'"));
